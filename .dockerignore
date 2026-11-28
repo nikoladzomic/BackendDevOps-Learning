@@ -1,0 +1,7 @@
+target
+.git
+.env
+app.log
+*.bak
+frontend/node_modules
+frontend/dist
