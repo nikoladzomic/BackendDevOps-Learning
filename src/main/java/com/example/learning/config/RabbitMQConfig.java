@@ -6,6 +6,8 @@ import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.amqp.support.converter.MessageConverter;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.amqp.support.converter.SimpleMessageConverter;
+import java.util.List;
 
 @Configuration
 public class RabbitMQConfig {
@@ -67,7 +69,9 @@ public class RabbitMQConfig {
     // JSON konverter za poruke
     @Bean
     public MessageConverter messageConverter() {
-        return new org.springframework.amqp.support.converter.SimpleMessageConverter();
+        SimpleMessageConverter converter = new SimpleMessageConverter();
+        converter.setAllowedListPatterns(List.of("com.example.learning.dto.*"));
+        return converter;
     }
 
     // RabbitTemplate sa JSON konverterom
