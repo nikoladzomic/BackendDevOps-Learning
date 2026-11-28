@@ -45,7 +45,7 @@ public class OrderServiceImpl implements OrderService {
             throw new ConflictException("Cannot create order from empty cart");
         }
 
-        // Proveri stock i kreiraj order items
+        // Check stock and create order items
         Order order = new Order();
         order.setUser(cart.getUser());
         order.setStatus(OrderStatus.PENDING);
@@ -68,7 +68,7 @@ public class OrderServiceImpl implements OrderService {
                                 + ". Available: " + product.getStock());
             }
 
-            // Snapshot vrednosti u trenutku kupovine
+            // Snapshot of values at the time of purchase
             BigDecimal subtotal = product.getPrice()
                     .multiply(BigDecimal.valueOf(cartItem.getQuantity()));
 
@@ -83,7 +83,7 @@ public class OrderServiceImpl implements OrderService {
             order.getItems().add(orderItem);
             totalPrice = totalPrice.add(subtotal);
 
-            // Smanji stock
+            // Decrease stock
             product.setStock(product.getStock() - cartItem.getQuantity());
             productRepository.save(product);
         }
@@ -91,10 +91,10 @@ public class OrderServiceImpl implements OrderService {
         order.setTotalPrice(totalPrice);
         Order savedOrder = orderRepository.save(order);
 
-        // Očisti korpu
+        // Clear the cart
         cartService.clearCart();
 
-        // Pošalji email kroz RabbitMQ — sada se zaista koristi!
+        // Send confirmation email through RabbitMQ
         String user = cart.getUser().getEmail();
         String link = "/orders/" + savedOrder.getId();
 
@@ -103,7 +103,7 @@ public class OrderServiceImpl implements OrderService {
                     new EmailMessage(user, "ORDER_CONFIRMATION", link)
             );
         } catch (Exception e) {
-            // Email fail ne sme da pukne order
+            // Email failure must not break the order
             log.warn("Failed to send order confirmation email for order {}: {}",
                     savedOrder.getId(), e.getMessage());
         }
@@ -141,6 +141,11 @@ public class OrderServiceImpl implements OrderService {
                         "Order not found with id: " + orderId));
 
         validateStatusTransition(order.getStatus(), newStatus);
+
+        if (newStatus == OrderStatus.CANCELLED) {
+            restoreStock(order);
+        }
+
         order.setStatus(newStatus);
         Order savedOrder = orderRepository.save(order);
 
@@ -195,6 +200,15 @@ public class OrderServiceImpl implements OrderService {
         if (!valid) {
             throw new ConflictException(
                     "Cannot transition from " + current + " to " + next);
+        }
+    }
+
+    private void restoreStock(Order order) {
+        for (OrderItem item : order.getItems()) {
+            productRepository.findById(item.getProductId()).ifPresent(product -> {
+                product.setStock(product.getStock() + item.getQuantity());
+                productRepository.save(product);
+            });
         }
     }
 
