@@ -68,7 +68,7 @@ public class AuditLogAspect {
         if (args == null || args.length == 0) return null;
 
         int idx = audited.resourceIdArgIndex();
-        if (idx >= args.length || args[idx] == null) return null;
+        if (idx < 0 || idx >= args.length || args[idx] == null) return null;
 
         Object arg = args[idx];
 
