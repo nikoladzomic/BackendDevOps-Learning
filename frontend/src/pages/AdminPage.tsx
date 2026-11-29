@@ -20,7 +20,7 @@ export default function AdminPage() {
   const [products, setProducts] = useState<ProductDTO[]>([])
   const [categories, setCategories] = useState<CategoryDTO[]>([])
   const [orders, setOrders] = useState<OrderDTO[]>([])
-  const [isLoading, setIsLoading] = useState(false)
+  const [, setIsLoading] = useState(false)
   const [error, setError] = useState('')
   const [success, setSuccess] = useState('')
 

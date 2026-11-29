@@ -1,9 +1,8 @@
 import { useState } from 'react'
-import { useNavigate, Link } from 'react-router-dom'
+import { Link } from 'react-router-dom'
 import { register } from '../api/authApi'
 
 export default function RegisterPage() {
-  const navigate = useNavigate()
   const [form, setForm] = useState({ email: '', password: '', firstName: '', lastName: '' })
   const [error, setError] = useState('')
   const [success, setSuccess] = useState(false)

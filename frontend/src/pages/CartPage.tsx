@@ -66,7 +66,7 @@ export default function CartPage() {
     setIsOrdering(true)
     setError('')
     try {
-      const order = await createOrder()
+      await createOrder()
       navigate('/orders')
     } catch (err: any) {
       setError(err.response?.data?.message || 'Failed to create order')

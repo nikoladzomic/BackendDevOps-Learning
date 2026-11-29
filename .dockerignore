@@ -5,3 +5,4 @@ app.log
 *.bak
 frontend/node_modules
 frontend/dist
+src/main/resources/application-dev.properties
