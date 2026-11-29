@@ -1,3 +1,4 @@
+name: learning
 
 services:
         mysql:
@@ -43,6 +44,23 @@ services:
                 timeout: 5s
                 retries: 5
 
+        mailpit:
+            image: axllent/mailpit
+            container_name: learning-mailpit
+            ports:
+                - "8025:8025"
+                - "1025:1025"
+            environment:
+                MP_SMTP_AUTH_ACCEPT_ANY: 1
+                MP_SMTP_AUTH_ALLOW_INSECURE: 1
+
+        frontend:
+            build: ./frontend
+            container_name: learning-frontend
+            ports:
+                - "3000:80"
+            depends_on:
+                - app
         app:
             build: .
             container_name: learning-app
@@ -61,6 +79,12 @@ services:
                 RABBITMQ_USERNAME: guest
                 RABBITMQ_PASSWORD: guest
                 COOKIE_SECURE: false
+                MAIL_HOST: mailpit
+                MAIL_PORT: 1025
+                MAIL_USERNAME: test
+                MAIL_PASSWORD: test
+                SPRING_RABBITMQ_LISTENER_SIMPLE_AUTOSTARTUP: "true"
+                SWAGGER_ENABLED: "true"
             depends_on:
                 mysql:
                     condition: service_healthy
@@ -68,6 +92,8 @@ services:
                     condition: service_healthy
                 rabbitmq:
                     condition: service_healthy
+                mailpit:
+                    condition: service_started
 
 volumes:
     mysql-data:
