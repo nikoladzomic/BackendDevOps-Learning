@@ -3,6 +3,7 @@ import { AuthProvider, useAuth } from './context/AuthContext'
 import LoginPage from './pages/LoginPage'
 import RegisterPage from './pages/RegisterPage'
 import ProductsPage from './pages/ProductsPage'
+import VerifyEmailPage from './pages/VerifyEmailPage'
 import CartPage from './pages/CartPage'
 import OrdersPage from './pages/OrdersPage'
 import AdminPage from './pages/AdminPage'
@@ -42,6 +43,7 @@ const AppRoutes = () => {
             element={isAuthenticated ? <Navigate to="/products" replace /> : <RegisterPage />}
           />
           <Route path="/products" element={<ProductsPage />} />
+          <Route path="/verify-email" element={<VerifyEmailPage />} />
           <Route path="/cart" element={
             <ProtectedRoute><CartPage /></ProtectedRoute>
           } />
