@@ -85,6 +85,7 @@ services:
                 MAIL_PASSWORD: test
                 SPRING_RABBITMQ_LISTENER_SIMPLE_AUTOSTARTUP: "true"
                 SWAGGER_ENABLED: "true"
+                SPRING_FLYWAY_LOCATIONS: "classpath:db/migration,classpath:db/demo"
             depends_on:
                 mysql:
                     condition: service_healthy
