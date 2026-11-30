@@ -1,0 +1,43 @@
+# Lokalni razvoj: docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d --build
+services:
+  mysql:
+    ports:
+      - "3306:3306"
+
+  redis:
+    ports:
+      - "6379:6379"
+
+  rabbitmq:
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+
+  mailpit:
+    image: axllent/mailpit
+    container_name: learning-mailpit
+    ports:
+      - "8025:8025"
+      - "1025:1025"
+    environment:
+      MP_SMTP_AUTH_ACCEPT_ANY: 1
+      MP_SMTP_AUTH_ALLOW_INSECURE: 1
+
+  app:
+    ports:
+      - "8080:8080"
+    environment:
+      COOKIE_SECURE: "false"
+      MAIL_HOST: mailpit
+      MAIL_PORT: 1025
+      MAIL_USERNAME: test
+      MAIL_PASSWORD: test
+      SWAGGER_ENABLED: "true"
+      SPRING_FLYWAY_LOCATIONS: "classpath:db/migration,classpath:db/demo"
+    depends_on:
+      mailpit:
+        condition: service_started
+
+  frontend:
+    ports:
+      - "3000:80"

@@ -1,102 +1,76 @@
 name: learning
 
 services:
-        mysql:
-            image: mysql:8.0
-            container_name: learning-mysql
-            environment:
-                MYSQL_ROOT_PASSWORD: ${DB_PASSWORD}
-                MYSQL_DATABASE: ucenje
-            ports:
-                - "3306:3306"
-            volumes:
-                - mysql-data:/var/lib/mysql
-            healthcheck:
-                test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
-                interval: 10s
-                timeout: 5s
-                retries: 5
+  mysql:
+    image: mysql:8.0
+    container_name: learning-mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD}
+      MYSQL_DATABASE: ucenje
+    volumes:
+      - mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
 
-        redis:
-            image: redis:latest
-            container_name: learning-redis
-            ports:
-                - "6379:6379"
-            volumes:
-                - redis-data:/data
-            healthcheck:
-                test: ["CMD", "redis-cli", "ping"]
-                interval: 10s
-                timeout: 5s
-                retries: 5
+  redis:
+    image: redis:latest
+    container_name: learning-redis
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
 
-        rabbitmq:
-            image: rabbitmq:management
-            container_name: learning-rabbitmq
-            ports:
-                - "5672:5672"
-                - "15672:15672"
-            volumes:
-                - rabbitmq-data:/var/lib/rabbitmq
-            healthcheck:
-                test: ["CMD", "rabbitmq-diagnostics", "ping"]
-                interval: 10s
-                timeout: 5s
-                retries: 5
+  rabbitmq:
+    image: rabbitmq:management
+    container_name: learning-rabbitmq
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER:-guest}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:-guest}
+    volumes:
+      - rabbitmq-data:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
 
-        mailpit:
-            image: axllent/mailpit
-            container_name: learning-mailpit
-            ports:
-                - "8025:8025"
-                - "1025:1025"
-            environment:
-                MP_SMTP_AUTH_ACCEPT_ANY: 1
-                MP_SMTP_AUTH_ALLOW_INSECURE: 1
+  app:
+    build: .
+    container_name: learning-app
+    environment:
+      DB_URL: jdbc:mysql://mysql:3306/ucenje?createDatabaseIfNotExist=true
+      DB_USERNAME: root
+      DB_PASSWORD: ${DB_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET}
+      JWT_EXPIRATION: 86400000
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_PORT: 5672
+      RABBITMQ_USERNAME: ${RABBITMQ_USER:-guest}
+      RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD:-guest}
+      SPRING_RABBITMQ_LISTENER_SIMPLE_AUTOSTARTUP: "true"
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
 
-        frontend:
-            build: ./frontend
-            container_name: learning-frontend
-            ports:
-                - "3000:80"
-            depends_on:
-                - app
-        app:
-            build: .
-            container_name: learning-app
-            ports:
-                - "8080:8080"
-            environment:
-                DB_URL: jdbc:mysql://mysql:3306/ucenje?createDatabaseIfNotExist=true
-                DB_USERNAME: root
-                DB_PASSWORD: ${DB_PASSWORD}
-                JWT_SECRET: ${JWT_SECRET}
-                JWT_EXPIRATION: 86400000
-                REDIS_HOST: redis
-                REDIS_PORT: 6379
-                RABBITMQ_HOST: rabbitmq
-                RABBITMQ_PORT: 5672
-                RABBITMQ_USERNAME: guest
-                RABBITMQ_PASSWORD: guest
-                COOKIE_SECURE: false
-                MAIL_HOST: mailpit
-                MAIL_PORT: 1025
-                MAIL_USERNAME: test
-                MAIL_PASSWORD: test
-                SPRING_RABBITMQ_LISTENER_SIMPLE_AUTOSTARTUP: "true"
-                SWAGGER_ENABLED: "true"
-                SPRING_FLYWAY_LOCATIONS: "classpath:db/migration,classpath:db/demo"
-            depends_on:
-                mysql:
-                    condition: service_healthy
-                redis:
-                    condition: service_healthy
-                rabbitmq:
-                    condition: service_healthy
-                mailpit:
-                    condition: service_started
+  frontend:
+    build: ./frontend
+    container_name: learning-frontend
+    depends_on:
+      - app
 
 volumes:
-    mysql-data:
-    redis-data:
-    rabbitmq-data:
+  mysql-data:
+  redis-data:
+  rabbitmq-data:
