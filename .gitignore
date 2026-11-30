@@ -42,3 +42,5 @@ build/
 .env
 app.log
 *.bak
+
+.env.prod
