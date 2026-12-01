@@ -10,13 +10,14 @@ import com.example.learning.exception.TokenException;
 import com.example.learning.messaging.EmailProducer;
 import com.example.learning.repository.UserRepository;
 import com.example.learning.repository.VerificationTokenRepository;
-import com.example.learning.service.EmailService;
 import com.example.learning.service.EmailVerificationService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
@@ -29,7 +30,7 @@ public class EmailVerificationServiceImpl implements EmailVerificationService {
 
     private final UserRepository userRepository;
     private final VerificationTokenRepository tokenRepository;
-    private final EmailService emailService;
+    private final EmailProducer emailProducer;
 
     @Value("${app.frontend.url}")
     private String frontendUrl;
@@ -56,11 +57,34 @@ public class EmailVerificationServiceImpl implements EmailVerificationService {
         tokenRepository.save(token);
 
         String verificationLink = frontendUrl + "/verify-email?token=" + token.getToken();
-        emailService.sendVerificationEmail(user.getEmail(), verificationLink);
+        publishVerificationEmail(user.getEmail(), verificationLink);
 
-        log.info("Verification email sent to: {}", email);
+        log.info("Verification email queued for: {}", email);
     }
 
+    // Mejl ide u RabbitMQ tek posle commit-a, da link nikad ne stigne sa nesacuvanim tokenom.
+    // Greska brokera ne sme da obori registraciju; korisnik moze da trazi resend-verification.
+    private void publishVerificationEmail(String to, String link) {
+        EmailMessage message = new EmailMessage(to, "VERIFICATION", link);
+        if (TransactionSynchronizationManager.isSynchronizationActive()) {
+            TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+                @Override
+                public void afterCommit() {
+                    publish(message);
+                }
+            });
+        } else {
+            publish(message);
+        }
+    }
+
+    private void publish(EmailMessage message) {
+        try {
+            emailProducer.sendEmailMessage(message);
+        } catch (Exception ex) {
+            log.error("Failed to queue verification email for {}: {}", message.getTo(), ex.getMessage());
+        }
+    }
     @Override
     @Transactional
     @Audited(action = "EMAIL_VERIFIED", resourceType = "USER", resourceIdArgIndex = -1)

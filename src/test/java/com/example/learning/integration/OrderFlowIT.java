@@ -1,5 +1,7 @@
 package com.example.learning.integration;
 
+import com.example.learning.dto.EmailMessage;
+import com.example.learning.dto.EmailMessage;
 import com.example.learning.messaging.EmailProducer;
 import com.example.learning.service.EmailService;
 import org.junit.jupiter.api.Test;
@@ -95,9 +97,13 @@ class OrderFlowIT {
                 {"email":"%s","password":"Passw0rd!123","firstName":"Test","lastName":"User"}""".formatted(email);
         assertEquals(200, call("POST", "/api/v1/auth/register", reg, null).status());
 
-        ArgumentCaptor<String> link = ArgumentCaptor.forClass(String.class);
-        verify(emailService, atLeastOnce()).sendVerificationEmail(eq(email), link.capture());
-        String last = link.getAllValues().getLast();
+        ArgumentCaptor<EmailMessage> msg = ArgumentCaptor.forClass(EmailMessage.class);
+        verify(emailProducer, atLeastOnce()).sendEmailMessage(msg.capture());
+        String last = msg.getAllValues().stream()
+                .filter(m -> "VERIFICATION".equals(m.getType()) && email.equals(m.getTo()))
+                .reduce((a, b) -> b)
+                .orElseThrow()
+                .getLink();
         String token = last.substring(last.indexOf("token=") + "token=".length());
         assertEquals(200, call("GET", "/api/v1/auth/verify?token=" + token, null, null).status());
 
