@@ -87,12 +87,14 @@ class OrderServiceImplTest {
         when(productRepository.findById(1L))
                 .thenReturn(Optional.of(testProduct));
         when(orderRepository.save(any())).thenReturn(savedOrder);
+        when(productRepository.decreaseStock(any(), anyInt())).thenReturn(1);
+        when(productRepository.decreaseStock(any(), anyInt())).thenReturn(1);
 
         OrderDTO result = orderService.createOrder();
 
         assertThat(result).isNotNull();
-        // Stock je smanjen za 2
-        assertThat(testProduct.getStock()).isEqualTo(8);
+        // Zaliha se smanjuje atomskim UPDATE-om za 2
+        verify(productRepository).decreaseStock(testProduct.getId(), 2);
         verify(cartService).clearCart();
     }
 
@@ -168,6 +170,8 @@ class OrderServiceImplTest {
         when(productRepository.findById(1L))
                 .thenReturn(Optional.of(testProduct));
         when(orderRepository.save(any())).thenReturn(savedOrder);
+        when(productRepository.decreaseStock(any(), anyInt())).thenReturn(1);
+        when(productRepository.decreaseStock(any(), anyInt())).thenReturn(1);
         doThrow(new RuntimeException("RabbitMQ down"))
                 .when(emailProducer).sendEmailMessage(any());
 

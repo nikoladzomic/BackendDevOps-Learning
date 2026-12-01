@@ -83,9 +83,12 @@ public class OrderServiceImpl implements OrderService {
             order.getItems().add(orderItem);
             totalPrice = totalPrice.add(subtotal);
 
-            // Decrease stock
-            product.setStock(product.getStock() - cartItem.getQuantity());
-            productRepository.save(product);
+            // Atomski UPDATE u bazi je prava zastita od paralelne kupovine;
+            // provera iznad samo daje lepu poruku. Ne radimo save(product): pregazio bi stock.
+            if (productRepository.decreaseStock(product.getId(), cartItem.getQuantity()) == 0) {
+                throw new ConflictException(
+                        "Not enough stock for: " + product.getName());
+            }
         }
 
         order.setTotalPrice(totalPrice);
@@ -205,10 +208,7 @@ public class OrderServiceImpl implements OrderService {
 
     private void restoreStock(Order order) {
         for (OrderItem item : order.getItems()) {
-            productRepository.findById(item.getProductId()).ifPresent(product -> {
-                product.setStock(product.getStock() + item.getQuantity());
-                productRepository.save(product);
-            });
+            productRepository.increaseStock(item.getProductId(), item.getQuantity());
         }
     }
 
