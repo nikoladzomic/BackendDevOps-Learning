@@ -1,3 +1,4 @@
+import { getErrorMessage } from '../utils/errors'
 import { useState, useEffect } from 'react'
 import { getProducts, getCategories } from '../api/productApi'
 import { addToCart } from '../api/cartApi'
@@ -62,8 +63,8 @@ export default function ProductsPage() {
       await addToCart(productId, 1)
       setCartSuccess(productId)
       setTimeout(() => setCartSuccess(null), 2000)
-    } catch (err: any) {
-      alert(err.response?.data?.message || 'Failed to add to cart')
+    } catch (err) {
+      alert(getErrorMessage(err, 'Failed to add to cart'))
     } finally {
       setAddingToCart(null)
     }

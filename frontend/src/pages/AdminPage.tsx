@@ -1,3 +1,4 @@
+import { getErrorMessage } from '../utils/errors'
 import { useState, useEffect } from 'react'
 import { getProducts, getCategories, createProduct, updateProduct, deleteProduct, createCategory } from '../api/productApi'
 import { getAllOrders, updateOrderStatus } from '../api/orderApi'
@@ -79,8 +80,8 @@ export default function AdminPage() {
       setEditingProduct(null)
       setProductForm({ name: '', description: '', price: 0, stock: 0, imageUrl: '', categoryId: 0 })
       loadData()
-    } catch (err: any) {
-      setError(err.response?.data?.message || 'Failed to save product')
+    } catch (err) {
+      setError(getErrorMessage(err, 'Failed to save product'))
     }
   }
 
@@ -115,8 +116,8 @@ export default function AdminPage() {
       setShowCategoryForm(false)
       setCategoryForm({ name: '', description: '' })
       loadData()
-    } catch (err: any) {
-      setError(err.response?.data?.message || 'Failed to save category')
+    } catch (err) {
+      setError(getErrorMessage(err, 'Failed to save category'))
     }
   }
 
@@ -125,8 +126,8 @@ export default function AdminPage() {
       await updateOrderStatus(orderId, status)
       showSuccess('Order status updated')
       loadData()
-    } catch (err: any) {
-      setError(err.response?.data?.message || 'Invalid status transition')
+    } catch (err) {
+      setError(getErrorMessage(err, 'Invalid status transition'))
     }
   }
 

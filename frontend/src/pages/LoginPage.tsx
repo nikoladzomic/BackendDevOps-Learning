@@ -1,3 +1,4 @@
+import { getErrorMessage } from '../utils/errors'
 import { useState } from 'react'
 import { useAuth } from '../context/AuthContext'
 import { useNavigate, Link } from 'react-router-dom'
@@ -17,8 +18,8 @@ export default function LoginPage() {
     try {
       await login(email, password)
       navigate('/products')
-    } catch (err: any) {
-      setError(err.response?.data?.message || 'Invalid email or password')
+    } catch (err) {
+      setError(getErrorMessage(err, 'Invalid email or password'))
     } finally {
       setIsLoading(false)
     }

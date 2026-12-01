@@ -17,7 +17,7 @@ const AuthContext = createContext<AuthContextType | null>(null)
 
 export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [user, setUser] = useState<UserDTO | null>(null)
-  const [isLoading, setIsLoading] = useState(true)
+  const [isLoading, setIsLoading] = useState(() => !!localStorage.getItem('accessToken'))
 
   // Proveri da li je korisnik već ulogovan pri pokretanju aplikacije
   useEffect(() => {
@@ -27,8 +27,6 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         .then(setUser)
         .catch(() => localStorage.removeItem('accessToken'))
         .finally(() => setIsLoading(false))
-    } else {
-      setIsLoading(false)
     }
   }, [])
 
@@ -62,6 +60,8 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 }
 
 // Custom hook — umesto da svuda pišeš useContext(AuthContext)
+// Hook i provider su namerno u istom fajlu (Context); fast refresh ogranicenje je svesno prihvaceno
+// eslint-disable-next-line react-refresh/only-export-components
 export const useAuth = () => {
   const context = useContext(AuthContext)
   if (!context) throw new Error('useAuth must be used within AuthProvider')
