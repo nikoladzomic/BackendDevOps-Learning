@@ -160,6 +160,7 @@ class AuthServiceImplTest {
 
         testUser.setEnabled(false);
         testUser.setEmailVerified(false);
+        when(passwordEncoder.matches("password123", "encodedPassword")).thenReturn(true);
 
         when(loginAttemptService.isLocked("test@test.com")).thenReturn(false);
         when(userRepository.findByEmail("test@test.com"))
@@ -171,6 +172,39 @@ class AuthServiceImplTest {
 
     // ─── LOGOUT ───────────────────────────────────────────────────────────────
 
+    @Test
+    void login_withUnknownEmail_shouldThrowBadCredentials() {
+        LoginRequest request = new LoginRequest();
+        request.setEmail("ghost@test.com");
+        request.setPassword("whatever");
+
+        when(loginAttemptService.isLocked("ghost@test.com")).thenReturn(false);
+        when(userRepository.findByEmail("ghost@test.com")).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> authService.login(request))
+                .isInstanceOf(BadCredentialsException.class);
+
+        verify(authenticationManager, never()).authenticate(any());
+    }
+
+    @Test
+    void login_withUnverifiedAccountAndWrongPassword_shouldThrowBadCredentials() {
+        LoginRequest request = new LoginRequest();
+        request.setEmail("test@test.com");
+        request.setPassword("wrong");
+
+        testUser.setEnabled(false);
+        testUser.setEmailVerified(false);
+
+        when(loginAttemptService.isLocked("test@test.com")).thenReturn(false);
+        when(userRepository.findByEmail("test@test.com")).thenReturn(Optional.of(testUser));
+        when(passwordEncoder.matches("wrong", "encodedPassword")).thenReturn(false);
+
+        assertThatThrownBy(() -> authService.login(request))
+                .isInstanceOf(BadCredentialsException.class);
+
+        verify(loginAttemptService).loginFailed("test@test.com");
+    }
     @Test
     void logout_withValidToken_shouldRevokeAndBlacklist() {
         RefreshToken refreshToken = new RefreshToken();

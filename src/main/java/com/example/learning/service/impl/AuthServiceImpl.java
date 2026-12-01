@@ -16,6 +16,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.BadCredentialsException;
+import org.springframework.security.authentication.DisabledException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -73,19 +74,33 @@ public class AuthServiceImpl implements AuthService {
     @Override
     public AuthResponse login(LoginRequest request) {
 
+        String email = request.getEmail();
+
         // Prvo proveri lock
-        if (loginAttemptService.isLocked(request.getEmail())) {
+        if (loginAttemptService.isLocked(email)) {
             throw new AccountLockedException(
                     "Account is locked due to multiple failed attempts. Try again in 15 minutes."
             );
         }
 
-        // Nadji usera pre autentikacije da proverimo status
-        User user = userRepository.findByEmail(request.getEmail())
-                .orElseThrow(() -> new ResourceNotFoundException("User not found"));
+        User user = userRepository.findByEmail(email).orElse(null);
 
-        // Proveri da li je verifikovan
-        if (!user.getEnabled() && !isBanned(user)) {
+        if (user == null) {
+            // Lazna provera da vreme odgovora ne odaje da nalog ne postoji
+            passwordEncoder.matches(request.getPassword(), dummyHash());
+            throw new BadCredentialsException("Invalid credentials");
+        }
+
+        if (!user.getEnabled()) {
+            // Spring proverava enabled pre lozinke, pa lozinku proveravamo sami:
+            // status naloga sme da vidi samo onaj ko zna lozinku.
+            if (!passwordEncoder.matches(request.getPassword(), user.getPassword())) {
+                loginAttemptService.loginFailed(email);
+                throw new BadCredentialsException("Invalid credentials");
+            }
+            if (isBanned(user)) {
+                throw new DisabledException("Account is disabled");
+            }
             throw new AccountNotVerifiedException(
                     "Please verify your email before logging in. Check your inbox."
             );
@@ -94,25 +109,24 @@ public class AuthServiceImpl implements AuthService {
         try {
             authenticationManager.authenticate(
                     new UsernamePasswordAuthenticationToken(
-                            request.getEmail(),
+                            email,
                             request.getPassword()
                     )
             );
         } catch (BadCredentialsException ex) {
-            loginAttemptService.loginFailed(request.getEmail());
+            loginAttemptService.loginFailed(email);
             throw ex;
         }
 
-        loginAttemptService.loginSucceeded(request.getEmail());
+        loginAttemptService.loginSucceeded(email);
 
         String accessToken = jwtUtil.generateToken(user);
         RefreshToken refreshToken = refreshTokenService.createRefreshToken(user);
 
-        log.info("Login successful for email: {}", request.getEmail());
+        log.info("Login successful for email: {}", email);
 
         return new AuthResponse(accessToken, refreshToken.getToken());
     }
-
     @Override
     public AuthResponse refreshToken(String refreshTokenValue) {
 
@@ -165,6 +179,15 @@ public class AuthServiceImpl implements AuthService {
                 refreshTokenRepository.revokeAllByUserId(userId);
 
         log.info("Revoked {} tokens for user {}", revoked, userId);
+    }
+
+    private String dummyHash;
+
+    private String dummyHash() {
+        if (dummyHash == null) {
+            dummyHash = passwordEncoder.encode("dummy-password");
+        }
+        return dummyHash;
     }
 
     private boolean isBanned(User user) {

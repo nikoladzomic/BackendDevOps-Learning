@@ -1,7 +1,6 @@
 package com.example.learning.service.impl;
 
 import com.example.learning.entity.User;
-import com.example.learning.exception.ResourceNotFoundException;
 import com.example.learning.repository.UserRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -65,12 +64,22 @@ class LoginAttemptServiceImplTest {
     }
 
     @Test
-    void loginFailed_withNonExistentUser_shouldThrowResourceNotFoundException() {
+    void loginFailed_withNonExistentUser_shouldDoNothing() {
         when(userRepository.findByEmail("ghost@test.com"))
                 .thenReturn(Optional.empty());
 
-        assertThatThrownBy(() -> loginAttemptService.loginFailed("ghost@test.com"))
-                .isInstanceOf(ResourceNotFoundException.class);
+        assertThatCode(() -> loginAttemptService.loginFailed("ghost@test.com"))
+                .doesNotThrowAnyException();
+
+        verify(userRepository, never()).save(any());
+    }
+
+    @Test
+    void isLocked_withNonExistentUser_shouldReturnFalse() {
+        when(userRepository.findByEmail("ghost@test.com"))
+                .thenReturn(Optional.empty());
+
+        assertThat(loginAttemptService.isLocked("ghost@test.com")).isFalse();
     }
 
     // ─── loginSucceeded ───────────────────────────────────────────────────────
