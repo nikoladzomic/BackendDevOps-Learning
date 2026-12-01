@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import api from '../api/axiosInstance'
+import { getErrorMessage } from '../utils/errors'
 
 type Status = 'loading' | 'success' | 'error'
 
@@ -18,7 +19,7 @@ export default function VerifyEmailPage() {
       .then(() => setStatus('success'))
       .catch((err) => {
         setStatus('error')
-        setMessage(err.response?.data?.message || 'Verification failed.')
+        setMessage(getErrorMessage(err, 'Verification failed.'))
       })
   }, [token])
 
