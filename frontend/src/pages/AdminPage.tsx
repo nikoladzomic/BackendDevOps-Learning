@@ -1,5 +1,5 @@
 import { getErrorMessage } from '../utils/errors'
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import { getProducts, getCategories, createProduct, updateProduct, deleteProduct, createCategory } from '../api/productApi'
 import { getAllOrders, updateOrderStatus } from '../api/orderApi'
 import type { ProductDTO, CategoryDTO, CreateProductRequest, OrderDTO, OrderStatus } from '../types'
@@ -21,7 +21,7 @@ export default function AdminPage() {
   const [products, setProducts] = useState<ProductDTO[]>([])
   const [categories, setCategories] = useState<CategoryDTO[]>([])
   const [orders, setOrders] = useState<OrderDTO[]>([])
-  const [, setIsLoading] = useState(false)
+  const [isLoading, setIsLoading] = useState(false)
   const [error, setError] = useState('')
   const [success, setSuccess] = useState('')
 
@@ -36,11 +36,7 @@ export default function AdminPage() {
   const [showCategoryForm, setShowCategoryForm] = useState(false)
   const [categoryForm, setCategoryForm] = useState({ name: '', description: '' })
 
-  useEffect(() => {
-    loadData()
-  }, [activeTab])
-
-  const loadData = async () => {
+  const loadData = useCallback(async () => {
     setIsLoading(true)
     setError('')
     try {
@@ -60,7 +56,11 @@ export default function AdminPage() {
     } finally {
       setIsLoading(false)
     }
-  }
+  }, [activeTab])
+
+  useEffect(() => {
+    loadData()
+  }, [loadData])
 
   const showSuccess = (msg: string) => {
     setSuccess(msg)
@@ -193,6 +193,10 @@ export default function AdminPage() {
         )}
 
         {/* Products Tab */}
+        {isLoading && (
+          <div style={{ color: '#7d8590', fontSize: '14px', marginBottom: '16px' }}>Loading...</div>
+        )}
+
         {activeTab === 'products' && (
           <div>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
