@@ -44,3 +44,5 @@ app.log
 *.bak
 
 .env.prod
+
+.env.staging
