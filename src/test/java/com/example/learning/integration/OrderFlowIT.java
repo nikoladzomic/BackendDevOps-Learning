@@ -157,4 +157,49 @@ class OrderFlowIT {
         String token = newVerifiedUserToken();
         assertEquals(409, call("POST", "/api/v1/orders", null, token).status());
     }
-}
+
+    private String adminToken() throws Exception {
+        Resp r = call("POST", "/api/v1/auth/login",
+                "{\"email\":\"admin@admin.com\",\"password\":\"admin123\"}", null);
+        assertEquals(200, r.status(), r.body());
+        Matcher m = Pattern.compile("\"accessToken\"\\s*:\\s*\"([^\"]+)\"").matcher(r.body());
+        assertTrue(m.find(), r.body());
+        return m.group(1);
+    }
+
+    private long placeOrder(String userToken, long productId, int quantity) throws Exception {
+        assertEquals(200, call("POST", "/api/v1/cart/items", addItemJson(productId, quantity), userToken).status());
+        Resp order = call("POST", "/api/v1/orders", null, userToken);
+        assertEquals(201, order.status(), order.body());
+        Matcher m = Pattern.compile("\"id\"\\s*:\\s*(\\d+)").matcher(order.body());
+        assertTrue(m.find(), order.body());
+        return Long.parseLong(m.group(1));
+    }
+
+    @Test
+    void cancellingOrderRestoresStock() throws Exception {
+        String user = newVerifiedUserToken();
+        long productId = newProduct(10);
+        long orderId = placeOrder(user, productId, 2);
+        assertEquals(8, stockOf(productId));
+
+        Resp cancel = call("PATCH", "/api/v1/admin/orders/" + orderId + "/status?status=CANCELLED",
+                null, adminToken());
+        assertEquals(200, cancel.status(), cancel.body());
+        assertTrue(cancel.body().contains("CANCELLED"), cancel.body());
+        assertEquals(10, stockOf(productId));
+    }
+
+    @Test
+    void cancelledOrderCannotBeReopened() throws Exception {
+        String user = newVerifiedUserToken();
+        long productId = newProduct(5);
+        long orderId = placeOrder(user, productId, 1);
+        String admin = adminToken();
+
+        assertEquals(200, call("PATCH", "/api/v1/admin/orders/" + orderId + "/status?status=CANCELLED",
+                null, admin).status());
+        assertEquals(409, call("PATCH", "/api/v1/admin/orders/" + orderId + "/status?status=CONFIRMED",
+                null, admin).status());
+        assertEquals(5, stockOf(productId));
+    }}
