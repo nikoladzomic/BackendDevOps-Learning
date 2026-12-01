@@ -139,4 +139,27 @@ class AuthFlowIT {
         assertEquals(200, call("POST", "/api/v1/auth/register", registerJson(email), null).status());
         assertEquals(409, call("POST", "/api/v1/auth/register", registerJson(email), null).status());
     }
+
+    @Test
+    void loginDoesNotRevealWhetherAccountExists() throws Exception {
+        String verified = "enum-ok-" + UUID.randomUUID() + "@test.com";
+        assertEquals(200, call("POST", "/api/v1/auth/register", registerJson(verified), null).status());
+        String token = captureVerificationToken(verified);
+        assertEquals(200, call("GET", "/api/v1/auth/verify?token=" + token, null, null).status());
+
+        String unverified = "enum-unv-" + UUID.randomUUID() + "@test.com";
+        assertEquals(200, call("POST", "/api/v1/auth/register", registerJson(unverified), null).status());
+
+        String wrong = "WrongPass!999";
+        Resp wrongPassword = call("POST", "/api/v1/auth/login", loginJson(verified, wrong), null);
+        Resp unknownEmail = call("POST", "/api/v1/auth/login",
+                loginJson("ghost-" + UUID.randomUUID() + "@test.com", wrong), null);
+        Resp unverifiedWrongPassword = call("POST", "/api/v1/auth/login", loginJson(unverified, wrong), null);
+
+        assertEquals(401, wrongPassword.status(), wrongPassword.body());
+        assertEquals(wrongPassword.status(), unknownEmail.status());
+        assertEquals(wrongPassword.body(), unknownEmail.body());
+        assertEquals(wrongPassword.status(), unverifiedWrongPassword.status());
+        assertEquals(wrongPassword.body(), unverifiedWrongPassword.body());
+    }
 }

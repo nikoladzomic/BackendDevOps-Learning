@@ -1,7 +1,5 @@
 package com.example.learning.service.impl;
 
-import com.example.learning.entity.User;
-import com.example.learning.exception.ResourceNotFoundException;
 import com.example.learning.repository.UserRepository;
 import com.example.learning.service.LoginAttemptService;
 import lombok.RequiredArgsConstructor;
@@ -22,46 +20,38 @@ public class LoginAttemptServiceImpl implements LoginAttemptService {
 
     private final UserRepository userRepository;
 
+    // Nepostojeci email se tiho ignorise: izuzetak bi otkrio da nalog ne postoji.
+
     @Override
     @Transactional
     public void loginFailed(String email) {
-        User user = userRepository.findByEmail(email)
-                .orElseThrow(() -> new ResourceNotFoundException("User not found"));
+        userRepository.findByEmail(email).ifPresent(user -> {
+            user.setFailedLoginAttempts(user.getFailedLoginAttempts() + 1);
 
-        user.setFailedLoginAttempts(user.getFailedLoginAttempts() + 1);
+            if (user.getFailedLoginAttempts() >= MAX_ATTEMPTS) {
+                user.setLockedUntil(Instant.now().plus(LOCK_DURATION_MINUTES, ChronoUnit.MINUTES));
+                log.warn("Account locked for user: {} until {}", email, user.getLockedUntil());
+            }
 
-        if (user.getFailedLoginAttempts() >= MAX_ATTEMPTS) {
-            user.setLockedUntil(Instant.now().plus(LOCK_DURATION_MINUTES, ChronoUnit.MINUTES));
-            log.warn("Account locked for user: {} until {}", email, user.getLockedUntil());
-        }
-
-        userRepository.save(user);
+            userRepository.save(user);
+        });
     }
 
     @Override
     @Transactional
     public void loginSucceeded(String email) {
-        User user = userRepository.findByEmail(email)
-                .orElseThrow(() -> new ResourceNotFoundException("User not found"));
-
-        user.setFailedLoginAttempts(0);
-        user.setLockedUntil(null);
-        userRepository.save(user);
+        userRepository.findByEmail(email).ifPresent(user -> {
+            user.setFailedLoginAttempts(0);
+            user.setLockedUntil(null);
+            userRepository.save(user);
+        });
     }
 
     @Override
     public boolean isLocked(String email) {
-        User user = userRepository.findByEmail(email)
-                .orElseThrow(() -> new ResourceNotFoundException("User not found"));
-
-        if (user.getLockedUntil() == null) {
-            return false;
-        }
-
-        if (Instant.now().isAfter(user.getLockedUntil())) {
-            return false;
-        }
-
-        return true;
+        return userRepository.findByEmail(email)
+                .map(user -> user.getLockedUntil() != null
+                        && Instant.now().isBefore(user.getLockedUntil()))
+                .orElse(false);
     }
 }
