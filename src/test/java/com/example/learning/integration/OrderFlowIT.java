@@ -1,7 +1,6 @@
 package com.example.learning.integration;
 
 import com.example.learning.dto.EmailMessage;
-import com.example.learning.dto.EmailMessage;
 import com.example.learning.messaging.EmailProducer;
 import com.example.learning.service.EmailService;
 import org.junit.jupiter.api.Test;
@@ -208,4 +207,35 @@ class OrderFlowIT {
         assertEquals(409, call("PATCH", "/api/v1/admin/orders/" + orderId + "/status?status=CONFIRMED",
                 null, admin).status());
         assertEquals(5, stockOf(productId));
-    }}
+    }
+
+    @Test
+    void concurrentPurchaseOfLastItemSellsOnlyOnce() throws Exception {
+        long productId = newProduct(1);
+        String u1 = newVerifiedUserToken();
+        String u2 = newVerifiedUserToken();
+        assertEquals(200, call("POST", "/api/v1/cart/items", addItemJson(productId, 1), u1).status());
+        assertEquals(200, call("POST", "/api/v1/cart/items", addItemJson(productId, 1), u2).status());
+
+        java.util.concurrent.ExecutorService pool = java.util.concurrent.Executors.newFixedThreadPool(2);
+        java.util.concurrent.CountDownLatch start = new java.util.concurrent.CountDownLatch(1);
+        java.util.List<java.util.concurrent.Future<Integer>> futures = new java.util.ArrayList<>();
+        for (String token : java.util.List.of(u1, u2)) {
+            futures.add(pool.submit(() -> {
+                start.await();
+                return call("POST", "/api/v1/orders", null, token).status();
+            }));
+        }
+        start.countDown();
+
+        java.util.List<Integer> statuses = new java.util.ArrayList<>();
+        for (java.util.concurrent.Future<Integer> f : futures) {
+            statuses.add(f.get(30, java.util.concurrent.TimeUnit.SECONDS));
+        }
+        pool.shutdown();
+
+        assertEquals(1, statuses.stream().filter(s -> s == 201).count(), statuses.toString());
+        assertEquals(1, statuses.stream().filter(s -> s == 409).count(), statuses.toString());
+        assertEquals(0, stockOf(productId));
+    }
+}
