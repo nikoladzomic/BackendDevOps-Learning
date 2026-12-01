@@ -1,3 +1,4 @@
+import { getErrorMessage } from '../utils/errors'
 import { useState, useEffect } from 'react'
 import { getCart, updateCartItem, removeFromCart, clearCart } from '../api/cartApi'
 import { createOrder } from '../api/orderApi'
@@ -33,8 +34,8 @@ export default function CartPage() {
     try {
       const updated = await updateCartItem(itemId, quantity)
       setCart(updated)
-    } catch (err: any) {
-      setError(err.response?.data?.message || 'Failed to update')
+    } catch (err) {
+      setError(getErrorMessage(err, 'Failed to update'))
     } finally {
       setUpdatingItem(null)
     }
@@ -68,8 +69,8 @@ export default function CartPage() {
     try {
       await createOrder()
       navigate('/orders')
-    } catch (err: any) {
-      setError(err.response?.data?.message || 'Failed to create order')
+    } catch (err) {
+      setError(getErrorMessage(err, 'Failed to create order'))
     } finally {
       setIsOrdering(false)
     }

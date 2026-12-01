@@ -1,3 +1,4 @@
+import { getErrorMessage } from '../utils/errors'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { register } from '../api/authApi'
@@ -19,8 +20,8 @@ export default function RegisterPage() {
     try {
       await register(form)
       setSuccess(true)
-    } catch (err: any) {
-      setError(err.response?.data?.message || 'Registration failed')
+    } catch (err) {
+      setError(getErrorMessage(err, 'Registration failed'))
     } finally {
       setIsLoading(false)
     }
