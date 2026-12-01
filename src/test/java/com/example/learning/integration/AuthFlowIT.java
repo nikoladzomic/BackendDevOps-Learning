@@ -1,5 +1,7 @@
 package com.example.learning.integration;
 
+import com.example.learning.dto.EmailMessage;
+import com.example.learning.messaging.EmailProducer;
 import com.example.learning.service.EmailService;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
@@ -63,6 +65,9 @@ class AuthFlowIT {
     @MockitoBean
     EmailService emailService;
 
+    @MockitoBean
+    EmailProducer emailProducer;
+
     @Value("${local.server.port}")
     int port;
 
@@ -95,9 +100,13 @@ class AuthFlowIT {
     }
 
     private String captureVerificationToken(String email) {
-        ArgumentCaptor<String> link = ArgumentCaptor.forClass(String.class);
-        verify(emailService, atLeastOnce()).sendVerificationEmail(eq(email), link.capture());
-        String last = link.getAllValues().getLast();
+        ArgumentCaptor<EmailMessage> msg = ArgumentCaptor.forClass(EmailMessage.class);
+        verify(emailProducer, atLeastOnce()).sendEmailMessage(msg.capture());
+        String last = msg.getAllValues().stream()
+                .filter(m -> "VERIFICATION".equals(m.getType()) && email.equals(m.getTo()))
+                .reduce((a, b) -> b)
+                .orElseThrow()
+                .getLink();
         assertTrue(last.contains("token="), "Link ne sadrzi token: " + last);
         return last.substring(last.indexOf("token=") + "token=".length());
     }
