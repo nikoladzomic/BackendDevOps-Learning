@@ -20,8 +20,12 @@ api.interceptors.response.use(
   async (error) => {
     const originalRequest = error.config
 
+    // Auth endpointi sami vracaju 401 za pogresne podatke; to nije istekao token,
+    // pa nema refresh-a ni redirecta (inace se stranica osvezi i poruka greske nestane)
+    const isAuthEndpoint = /^\/auth\/(login|register|refresh|forgot-password|reset-password|verify|resend-verification)/.test(originalRequest?.url ?? '')
+
     // Ako je 401 i već nismo pokušali refresh
-    if (error.response?.status === 401 && !originalRequest._retry) {
+    if (error.response?.status === 401 && !originalRequest._retry && !isAuthEndpoint) {
       originalRequest._retry = true
 
       try {
