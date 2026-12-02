@@ -4,11 +4,10 @@ import { getProducts, getCategories } from '../api/productApi'
 import { addToCart } from '../api/cartApi'
 import type { ProductDTO, CategoryDTO } from '../types'
 import { useAuth } from '../context/AuthContext'
-import { useNavigate } from 'react-router-dom'
+import { Link } from 'react-router-dom'
 
 export default function ProductsPage() {
   const { isAuthenticated } = useAuth()
-  const navigate = useNavigate()
 
   const [products, setProducts] = useState<ProductDTO[]>([])
   const [categories, setCategories] = useState<CategoryDTO[]>([])
@@ -23,6 +22,7 @@ export default function ProductsPage() {
   const [totalElements, setTotalElements] = useState(0)
   const [addingToCart, setAddingToCart] = useState<number | null>(null)
   const [cartSuccess, setCartSuccess] = useState<number | null>(null)
+  const [loginPromptFor, setLoginPromptFor] = useState<number | null>(null)
 
   useEffect(() => {
     getCategories().then(setCategories).catch(() => {})
@@ -55,9 +55,10 @@ export default function ProductsPage() {
 
   const handleAddToCart = async (productId: number) => {
     if (!isAuthenticated) {
-      navigate('/login')
+      setLoginPromptFor(productId)
       return
     }
+    setLoginPromptFor(null)
     setAddingToCart(productId)
     try {
       await addToCart(productId, 1)
@@ -211,8 +212,8 @@ export default function ProductsPage() {
                     <span style={{ color: '#e6edf3', fontSize: '16px', fontWeight: '600' }}>
                       ${product.price.toFixed(2)}
                     </span>
-                    <span style={{ color: product.stock > 5 ? '#3fb950' : product.stock > 0 ? '#d29922' : '#f85149', fontSize: '12px' }}>
-                      {product.stock > 5 ? `${product.stock} in stock` : product.stock > 0 ? `Only ${product.stock} left` : 'Out of stock'}
+                    <span style={{ color: product.stock > 0 ? '#3fb950' : '#f85149', fontSize: '12px' }}>
+                      {product.stock > 0 ? 'In stock' : 'Out of stock'}
                     </span>
                   </div>
 
@@ -234,6 +235,11 @@ export default function ProductsPage() {
                   >
                     {cartSuccess === product.id ? '✓ Added to cart' : addingToCart === product.id ? 'Adding...' : 'Add to cart'}
                   </button>
+                  {loginPromptFor === product.id && (
+                    <p style={{ margin: '8px 0 0', fontSize: '12px', color: '#7d8590', textAlign: 'center' }}>
+                      <Link to="/login" style={{ color: '#3b82f6', textDecoration: 'none' }}>Sign in</Link> to add items to your cart
+                    </p>
+                  )}
                 </div>
               </div>
             ))}
