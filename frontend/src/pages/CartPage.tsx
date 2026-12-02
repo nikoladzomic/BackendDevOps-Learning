@@ -78,7 +78,7 @@ export default function CartPage() {
 
   if (isLoading) {
     return (
-      <div style={{ backgroundColor: '#0f1318', minHeight: '100vh', padding: '32px 24px' }}>
+      <div className="page" style={{ backgroundColor: '#0f1318', minHeight: '100vh' }}>
         <div style={{ maxWidth: '900px', margin: '0 auto' }}>
           {Array.from({ length: 3 }).map((_, i) => (
             <div key={i} style={{ backgroundColor: '#161b22', border: '1px solid #21262d', borderRadius: '10px', height: '80px', marginBottom: '12px' }} />
@@ -91,7 +91,7 @@ export default function CartPage() {
   const isEmpty = !cart || cart.items.length === 0
 
   return (
-    <div style={{ backgroundColor: '#0f1318', minHeight: '100vh', padding: '32px 24px' }}>
+    <div className="page" style={{ backgroundColor: '#0f1318', minHeight: '100vh' }}>
       <div style={{ maxWidth: '900px', margin: '0 auto' }}>
 
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px' }}>
@@ -140,14 +140,14 @@ export default function CartPage() {
             </button>
           </div>
         ) : (
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 300px', gap: '24px', alignItems: 'start' }}>
+          <div className="cart-layout" style={{ gap: '24px', alignItems: 'start' }}>
 
             {/* Items */}
             <div>
               {cart.items.map(item => (
                 <div
                   key={item.id}
-                  style={{ backgroundColor: '#161b22', border: '1px solid #21262d', borderRadius: '10px', padding: '16px', marginBottom: '12px', display: 'flex', gap: '16px', alignItems: 'center', opacity: updatingItem === item.id ? 0.5 : 1, transition: 'opacity 0.15s' }}
+                  className="cart-item" style={{ backgroundColor: '#161b22', border: '1px solid #21262d', borderRadius: '10px', padding: '16px', marginBottom: '12px', display: 'flex', gap: '16px', alignItems: 'center', opacity: updatingItem === item.id ? 0.5 : 1, transition: 'opacity 0.15s' }}
                 >
                   {/* Image */}
                   <div style={{ width: '64px', height: '64px', backgroundColor: '#0d1117', borderRadius: '8px', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, overflow: 'hidden' }}>

@@ -34,16 +34,16 @@ export default function Navbar() {
       zIndex: 100
     }}>
       <div style={{ maxWidth: '1200px', margin: '0 auto', padding: '0 24px' }}
-        className="flex items-center justify-between h-14">
+        className="flex items-center justify-between h-14 nav-inner">
 
-        <div className="flex items-center gap-8">
+        <div className="flex items-center gap-8 nav-left">
           <Link to="/products" style={{ textDecoration: 'none' }}>
             <span style={{ color: '#e6edf3', fontWeight: '700', fontSize: '16px', letterSpacing: '-0.3px' }}>
               TechGear
             </span>
           </Link>
 
-          <div className="flex items-center gap-6" style={{ fontSize: '14px' }}>
+          <div className="flex items-center gap-6 nav-links" style={{ fontSize: '14px' }}>
             <Link to="/products" style={{ ...linkStyle('/products'), textDecoration: 'none' }}>
               Products
             </Link>
@@ -68,11 +68,7 @@ export default function Navbar() {
         <div className="flex items-center gap-3" style={{ fontSize: '14px' }}>
           {isAuthenticated ? (
             <>
-              <div style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: '8px',
-                padding: '4px 10px',
+              <div className="nav-user" style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '4px 10px',
                 backgroundColor: '#0d1117',
                 border: '1px solid #21262d',
                 borderRadius: '6px'

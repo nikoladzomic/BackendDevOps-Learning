@@ -150,7 +150,7 @@ export default function AdminPage() {
   ]
 
   return (
-    <div style={{ backgroundColor: '#0f1318', minHeight: '100vh', padding: '32px 24px' }}>
+    <div className="page" style={{ backgroundColor: '#0f1318', minHeight: '100vh' }}>
       <div style={{ maxWidth: '1200px', margin: '0 auto' }}>
 
         <h1 style={{ color: '#e6edf3', fontSize: '24px', fontWeight: '600', margin: '0 0 24px' }}>
@@ -215,7 +215,7 @@ export default function AdminPage() {
                 <h3 style={{ color: '#e6edf3', fontSize: '15px', fontWeight: '500', margin: '0 0 16px' }}>
                   {editingProduct ? 'Edit product' : 'New product'}
                 </h3>
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '12px' }}>
+                <div className="form-grid" style={{ gap: '12px', marginBottom: '12px' }}>
                   <div>
                     <label style={{ display: 'block', color: '#7d8590', fontSize: '12px', marginBottom: '5px' }}>Name</label>
                     <input value={productForm.name} onChange={e => setProductForm(p => ({ ...p, name: e.target.value }))} style={inputStyle} onFocus={e => (e.target.style.borderColor = '#3b82f6')} onBlur={e => (e.target.style.borderColor = '#21262d')} />
@@ -257,8 +257,8 @@ export default function AdminPage() {
             )}
 
             {/* Products table */}
-            <div style={{ backgroundColor: '#161b22', border: '1px solid #21262d', borderRadius: '10px', overflow: 'hidden' }}>
-              <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+            <div className="table-wrap" style={{ backgroundColor: '#161b22', border: '1px solid #21262d', borderRadius: '10px' }}>
+              <table className="admin-table" style={{ width: '100%', borderCollapse: 'collapse' }}>
                 <thead>
                   <tr style={{ borderBottom: '1px solid #21262d' }}>
                     {['Product', 'Category', 'Price', 'Stock', 'Status', 'Actions'].map(h => (
@@ -319,8 +319,8 @@ export default function AdminPage() {
         {activeTab === 'orders' && (
           <div>
             <span style={{ color: '#7d8590', fontSize: '14px', display: 'block', marginBottom: '16px' }}>{orders.length} orders</span>
-            <div style={{ backgroundColor: '#161b22', border: '1px solid #21262d', borderRadius: '10px', overflow: 'hidden' }}>
-              <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+            <div className="table-wrap" style={{ backgroundColor: '#161b22', border: '1px solid #21262d', borderRadius: '10px' }}>
+              <table className="admin-table" style={{ width: '100%', borderCollapse: 'collapse' }}>
                 <thead>
                   <tr style={{ borderBottom: '1px solid #21262d' }}>
                     {['Order', 'Date', 'Total', 'Status', 'Update status'].map(h => (
@@ -383,7 +383,7 @@ export default function AdminPage() {
             {showCategoryForm && (
               <div style={{ backgroundColor: '#161b22', border: '1px solid #21262d', borderRadius: '10px', padding: '20px', marginBottom: '16px' }}>
                 <h3 style={{ color: '#e6edf3', fontSize: '15px', fontWeight: '500', margin: '0 0 16px' }}>New category</h3>
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '12px' }}>
+                <div className="form-grid" style={{ gap: '12px', marginBottom: '12px' }}>
                   <div>
                     <label style={{ display: 'block', color: '#7d8590', fontSize: '12px', marginBottom: '5px' }}>Name</label>
                     <input value={categoryForm.name} onChange={e => setCategoryForm(p => ({ ...p, name: e.target.value }))} style={inputStyle} onFocus={e => (e.target.style.borderColor = '#3b82f6')} onBlur={e => (e.target.style.borderColor = '#21262d')} />
@@ -404,8 +404,8 @@ export default function AdminPage() {
               </div>
             )}
 
-            <div style={{ backgroundColor: '#161b22', border: '1px solid #21262d', borderRadius: '10px', overflow: 'hidden' }}>
-              <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+            <div className="table-wrap" style={{ backgroundColor: '#161b22', border: '1px solid #21262d', borderRadius: '10px' }}>
+              <table className="admin-table" style={{ width: '100%', borderCollapse: 'collapse' }}>
                 <thead>
                   <tr style={{ borderBottom: '1px solid #21262d' }}>
                     {['Name', 'Description', 'Status'].map(h => (
