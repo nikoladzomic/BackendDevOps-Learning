@@ -262,4 +262,22 @@ class CartServiceImplTest {
         assertThatThrownBy(() -> cartService.removeItem(999L))
                 .isInstanceOf(ResourceNotFoundException.class);
     }
+
+    @Test
+    void getCart_shouldExposeProductStockOnItems() {
+        CartItem item = new CartItem();
+        item.setId(1L);
+        item.setCart(testCart);
+        item.setProduct(testProduct);
+        item.setQuantity(3);
+        testCart.getItems().add(item);
+
+        when(cartRepository.findByUserIdWithItems(1L)).thenReturn(Optional.of(testCart));
+
+        CartDTO result = cartService.getCart();
+
+        assertThat(result.getItems()).hasSize(1);
+        assertThat(result.getItems().get(0).getStock()).isEqualTo(10);
+        assertThat(result.getItems().get(0).getQuantity()).isEqualTo(3);
+    }
 }

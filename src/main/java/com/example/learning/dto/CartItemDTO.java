@@ -11,5 +11,6 @@ public class CartItemDTO {
     private String productImageUrl;
     private BigDecimal unitPrice;
     private int quantity;
+    private int stock;
     private BigDecimal subtotal;
 }
