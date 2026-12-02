@@ -32,7 +32,7 @@ export default function OrdersPage() {
 
   if (isLoading) {
     return (
-      <div style={{ backgroundColor: '#0f1318', minHeight: '100vh', padding: '32px 24px' }}>
+      <div className="page" style={{ backgroundColor: '#0f1318', minHeight: '100vh' }}>
         <div style={{ maxWidth: '900px', margin: '0 auto' }}>
           {Array.from({ length: 3 }).map((_, i) => (
             <div key={i} style={{ backgroundColor: '#161b22', border: '1px solid #21262d', borderRadius: '10px', height: '80px', marginBottom: '12px' }} />
@@ -43,7 +43,7 @@ export default function OrdersPage() {
   }
 
   return (
-    <div style={{ backgroundColor: '#0f1318', minHeight: '100vh', padding: '32px 24px' }}>
+    <div className="page" style={{ backgroundColor: '#0f1318', minHeight: '100vh' }}>
       <div style={{ maxWidth: '900px', margin: '0 auto' }}>
 
         <div style={{ display: 'flex', alignItems: 'baseline', gap: '12px', marginBottom: '24px' }}>
@@ -86,7 +86,7 @@ export default function OrdersPage() {
                 >
                   {/* Order header */}
                   <div
-                    style={{ padding: '16px 20px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', cursor: 'pointer' }}
+                    className="order-head" style={{ padding: '16px 20px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', cursor: 'pointer' }}
                     onClick={() => setExpandedOrder(isExpanded ? null : order.id)}
                   >
                     <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>

@@ -72,7 +72,7 @@ export default function ProductsPage() {
   }
 
   return (
-    <div style={{ backgroundColor: '#0f1318', minHeight: '100vh', padding: '32px 24px' }}>
+    <div className="page" style={{ backgroundColor: '#0f1318', minHeight: '100vh' }}>
       <div style={{ maxWidth: '1200px', margin: '0 auto' }}>
 
         <div style={{ marginBottom: '24px', display: 'flex', alignItems: 'baseline', gap: '12px' }}>
@@ -84,17 +84,7 @@ export default function ProductsPage() {
           </span>
         </div>
 
-        <div style={{
-          backgroundColor: '#161b22',
-          border: '1px solid #21262d',
-          borderRadius: '10px',
-          padding: '16px',
-          marginBottom: '24px',
-          display: 'grid',
-          gridTemplateColumns: '1fr 180px 90px 90px auto',
-          gap: '10px',
-          alignItems: 'end'
-        }}>
+        <div className="filters-grid" style={{ backgroundColor: '#161b22', border: '1px solid #21262d', borderRadius: '10px', padding: '16px', marginBottom: '24px', gap: '10px', alignItems: 'end' }}>
           <div>
             <label style={{ display: 'block', color: '#7d8590', fontSize: '12px', marginBottom: '5px' }}>Search</label>
             <input
