@@ -14,6 +14,7 @@ import com.example.learning.security.JwtUtil;
 import com.example.learning.service.*;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.DisabledException;
@@ -44,6 +45,9 @@ public class AuthServiceImpl implements AuthService {
     private final EmailVerificationService emailVerificationService;
     private final TokenBlacklistService tokenBlacklistService;
 
+    @Value("${app.demo-mode:false}")
+    private boolean demoMode;
+
     @Override
     @Transactional
     public void register(RegisterRequest request) {
@@ -57,16 +61,18 @@ public class AuthServiceImpl implements AuthService {
         user.setPassword(passwordEncoder.encode(request.getPassword()));
         user.setFirstName(request.getFirstName());
         user.setLastName(request.getLastName());
-        user.setEnabled(false); // Ne može da se uloguje dok ne verifikuje email
+        user.setEnabled(demoMode); // Ne može da se uloguje dok ne verifikuje email
         user.setCreatedAt(new Date());
-        user.setEmailVerified(false);
+        user.setEmailVerified(demoMode);
 
         Role role = roleRepository.findByName("ROLE_USER");
         user.getRoles().add(role);
         userRepository.save(user);
 
         // Pošalji verifikacioni email
-        emailVerificationService.sendVerificationEmail(user.getEmail());
+        if (!demoMode) {
+            emailVerificationService.sendVerificationEmail(user.getEmail());
+        }
 
         log.info("User registered successfully: {}", request.getEmail());
     }

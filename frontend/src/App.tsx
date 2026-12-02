@@ -10,6 +10,7 @@ import CartPage from './pages/CartPage'
 import OrdersPage from './pages/OrdersPage'
 import AdminPage from './pages/AdminPage'
 import Navbar from './components/Navbar'
+import DemoBanner from './components/DemoBanner'
 
 // Zaštićena ruta — ako nije ulogovan, redirect na login
 const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
@@ -32,6 +33,7 @@ const AppRoutes = () => {
 
   return (
     <>
+      <DemoBanner />
       <Navbar />
       <main className="max-w-6xl mx-auto px-4 py-8">
         <Routes>

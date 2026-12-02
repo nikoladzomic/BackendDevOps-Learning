@@ -15,6 +15,7 @@ import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.test.util.ReflectionTestUtils;
 
 import java.time.Instant;
 import java.util.Optional;
@@ -76,6 +77,29 @@ class AuthServiceImplTest {
 
         verify(userRepository).save(any(User.class));
         verify(emailVerificationService).sendVerificationEmail("new@test.com");
+    }
+
+    @Test
+    void register_inDemoMode_shouldAutoVerifyAndNotSendEmail() {
+        ReflectionTestUtils.setField(authService, "demoMode", true);
+
+        RegisterRequest request = new RegisterRequest();
+        request.setEmail("demo@test.com");
+        request.setPassword("password123");
+        request.setFirstName("Demo");
+        request.setLastName("User");
+
+        when(userRepository.findByEmail("demo@test.com")).thenReturn(Optional.empty());
+        when(roleRepository.findByName("ROLE_USER")).thenReturn(userRole);
+        when(passwordEncoder.encode("password123")).thenReturn("encoded");
+
+        authService.register(request);
+
+        ArgumentCaptor<User> captor = ArgumentCaptor.forClass(User.class);
+        verify(userRepository).save(captor.capture());
+        assertThat(captor.getValue().getEnabled()).isTrue();
+        assertThat(captor.getValue().isEmailVerified()).isTrue();
+        verify(emailVerificationService, never()).sendVerificationEmail(any());
     }
 
     @Test

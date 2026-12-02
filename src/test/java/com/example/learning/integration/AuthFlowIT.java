@@ -134,6 +134,13 @@ class AuthFlowIT {
     }
 
     @Test
+    void configReportsDemoModeOff() throws Exception {
+        Resp r = call("GET", "/api/v1/config", null, null);
+        assertEquals(200, r.status(), r.body());
+        assertTrue(r.body().contains("\"demoMode\":false"), r.body());
+    }
+
+    @Test
     void loginBeforeVerificationIsRejected() throws Exception {
         String email = "unverified-" + UUID.randomUUID() + "@test.com";
         assertEquals(200, call("POST", "/api/v1/auth/register", registerJson(email), null).status());
