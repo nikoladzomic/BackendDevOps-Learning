@@ -2,8 +2,10 @@ import { getErrorMessage } from '../utils/errors'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { register } from '../api/authApi'
+import { useDemoMode } from '../hooks/useDemoMode'
 
 export default function RegisterPage() {
+  const demoMode = useDemoMode()
   const [form, setForm] = useState({ email: '', password: '', firstName: '', lastName: '' })
   const [error, setError] = useState('')
   const [success, setSuccess] = useState(false)
@@ -54,10 +56,10 @@ export default function RegisterPage() {
         }}>
           <div style={{ fontSize: '48px', marginBottom: '16px' }}>📬</div>
           <h2 style={{ color: '#e6edf3', fontSize: '20px', fontWeight: '600', margin: '0 0 8px' }}>
-            Check your email
+            {demoMode ? 'Account created' : 'Check your email'}
           </h2>
           <p style={{ color: '#7d8590', fontSize: '14px', lineHeight: '1.6', margin: '0 0 24px' }}>
-            We sent a verification link to<br />
+            {demoMode ? 'Your account is ready, you can sign in now:' : 'We sent a verification link to'}<br />
             <span style={{ color: '#3b82f6' }}>{form.email}</span>
           </p>
           <Link to="/login" style={{

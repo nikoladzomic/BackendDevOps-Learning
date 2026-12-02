@@ -37,6 +37,7 @@ services:
       MAIL_HOST: mailpit
       MAIL_PORT: 1025
       SPRING_FLYWAY_LOCATIONS: "classpath:db/migration,classpath:db/demo"
+      DEMO_MODE: ${DEMO_MODE:-false}
     depends_on:
       mailpit:
         condition: service_started
