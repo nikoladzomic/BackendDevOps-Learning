@@ -46,3 +46,5 @@ app.log
 .env.prod
 
 .env.staging
+
+.env.public
