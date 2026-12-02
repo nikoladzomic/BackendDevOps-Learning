@@ -1,18 +1,29 @@
 # Javni demo preko Tailscale Funnel-a: prod konfiguracija bez Caddy-ja + Mailpit + demo podaci.
-# docker compose --env-file .env.public -f docker-compose.yml -f docker-compose.prod.yml -f docker-compose.public.yml up -d --build
+# Pokretanje (uvek sa -p, da se ne sudara sa dev stack-om):
+# docker compose -p learning-public --env-file .env.public -f docker-compose.yml -f docker-compose.prod.yml -f docker-compose.public.yml up -d --build
 # Funnel (na hostu): sudo tailscale funnel --bg 8081
 # DOMAIN u .env.public = ime masine iz Tailscale-a (npr. masina.tailxxxx.ts.net)
 services:
   caddy:
     profiles: ["disabled"]
 
+  mysql:
+    container_name: learning-public-mysql
+
+  redis:
+    container_name: learning-public-redis
+
+  rabbitmq:
+    container_name: learning-public-rabbitmq
+
   frontend:
+    container_name: learning-public-frontend
     ports:
       - "127.0.0.1:8081:80"
 
   mailpit:
     image: axllent/mailpit
-    container_name: learning-mailpit
+    container_name: learning-public-mailpit
     restart: unless-stopped
     ports:
       - "127.0.0.1:8026:8025"
@@ -21,6 +32,7 @@ services:
       MP_SMTP_AUTH_ALLOW_INSECURE: 1
 
   app:
+    container_name: learning-public-app
     environment:
       MAIL_HOST: mailpit
       MAIL_PORT: 1025
