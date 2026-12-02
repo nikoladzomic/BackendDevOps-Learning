@@ -161,6 +161,7 @@ public class CartServiceImpl implements CartService {
         dto.setProductImageUrl(item.getProduct().getImageUrl());
         dto.setUnitPrice(item.getProduct().getPrice());
         dto.setQuantity(item.getQuantity());
+        dto.setStock(item.getProduct().getStock());
         dto.setSubtotal(subtotal);
         return dto;
     }

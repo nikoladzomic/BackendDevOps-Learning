@@ -75,6 +75,7 @@ export interface CartItemDTO {
   productImageUrl: string
   unitPrice: number
   quantity: number
+  stock: number
   subtotal: number
 }
 

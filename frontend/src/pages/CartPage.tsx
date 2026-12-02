@@ -166,6 +166,9 @@ export default function CartPage() {
                     <p style={{ color: '#7d8590', fontSize: '13px', margin: 0 }}>
                       ${item.unitPrice.toFixed(2)} each
                     </p>
+                    {item.quantity >= item.stock && (
+                      <p style={{ color: '#d29922', fontSize: '12px', margin: '4px 0 0' }}>Max available</p>
+                    )}
                   </div>
 
                   {/* Quantity controls */}
@@ -181,7 +184,9 @@ export default function CartPage() {
                     </span>
                     <button
                       onClick={() => handleUpdateQuantity(item.id, item.quantity + 1)}
-                      style={{ width: '28px', height: '28px', backgroundColor: '#0d1117', border: '1px solid #21262d', borderRadius: '6px', color: '#e6edf3', cursor: 'pointer', fontSize: '14px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+                      disabled={item.quantity >= item.stock}
+                      title={item.quantity >= item.stock ? 'Max available' : undefined}
+                      style={{ width: '28px', height: '28px', backgroundColor: '#0d1117', border: '1px solid #21262d', borderRadius: '6px', color: item.quantity >= item.stock ? '#484f58' : '#e6edf3', cursor: item.quantity >= item.stock ? 'not-allowed' : 'pointer', fontSize: '14px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
                     >
                       +
                     </button>
