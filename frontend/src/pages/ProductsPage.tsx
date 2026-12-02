@@ -23,6 +23,7 @@ export default function ProductsPage() {
   const [addingToCart, setAddingToCart] = useState<number | null>(null)
   const [cartSuccess, setCartSuccess] = useState<number | null>(null)
   const [loginPromptFor, setLoginPromptFor] = useState<number | null>(null)
+  const [cartError, setCartError] = useState<{ id: number; message: string } | null>(null)
 
   useEffect(() => {
     getCategories().then(setCategories).catch(() => {})
@@ -59,13 +60,15 @@ export default function ProductsPage() {
       return
     }
     setLoginPromptFor(null)
+    setCartError(null)
     setAddingToCart(productId)
     try {
       await addToCart(productId, 1)
       setCartSuccess(productId)
       setTimeout(() => setCartSuccess(null), 2000)
     } catch (err) {
-      alert(getErrorMessage(err, 'Failed to add to cart'))
+      setCartError({ id: productId, message: getErrorMessage(err, 'Failed to add to cart') })
+      setTimeout(() => setCartError(null), 4000)
     } finally {
       setAddingToCart(null)
     }
@@ -225,6 +228,12 @@ export default function ProductsPage() {
                   >
                     {cartSuccess === product.id ? '✓ Added to cart' : addingToCart === product.id ? 'Adding...' : 'Add to cart'}
                   </button>
+                  {cartError?.id === product.id && (
+                    <p style={{ margin: '8px 0 0', fontSize: '12px', color: '#f85149', textAlign: 'center' }}>
+                      {cartError.message}
+                    </p>
+                  )}
+
                   {loginPromptFor === product.id && (
                     <p style={{ margin: '8px 0 0', fontSize: '12px', color: '#7d8590', textAlign: 'center' }}>
                       <Link to="/login" style={{ color: '#3b82f6', textDecoration: 'none' }}>Sign in</Link> to add items to your cart
