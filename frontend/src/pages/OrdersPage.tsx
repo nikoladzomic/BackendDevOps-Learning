@@ -1,11 +1,8 @@
 import { useState, useEffect } from 'react'
-import { getMyOrders, payOrder } from '../api/orderApi'
-import { getErrorMessage } from '../utils/errors'
+import { getMyOrders } from '../api/orderApi'
 import type { OrderDTO, OrderStatus } from '../types'
 
 const statusConfig: Record<OrderStatus, { label: string; color: string; bg: string; border: string }> = {
-  PENDING:   { label: 'Pending',   color: '#d29922', bg: '#1f1a0e', border: '#5a4a1a' },
-  PAID:      { label: 'Paid', color: '#2ea043', bg: '#0d1f12', border: '#1a4d2e' },
   CONFIRMED: { label: 'Confirmed', color: '#58a6ff', bg: '#0d1f2d', border: '#1c3d5e' },
   SHIPPED:   { label: 'Shipped',   color: '#a371f7', bg: '#1a0f2e', border: '#3d1f6e' },
   DELIVERED: { label: 'Delivered', color: '#3fb950', bg: '#0d1f12', border: '#1a4d2e' },
@@ -17,20 +14,6 @@ export default function OrdersPage() {
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState('')
   const [expandedOrder, setExpandedOrder] = useState<number | null>(null)
-  const [payingId, setPayingId] = useState<number | null>(null)
-
-  const handlePay = async (orderId: number) => {
-    setPayingId(orderId)
-    setError('')
-    try {
-      const updated = await payOrder(orderId)
-      setOrders(prev => prev.map(o => (o.id === orderId ? updated : o)))
-    } catch (err) {
-      setError(getErrorMessage(err, 'Payment failed'))
-    } finally {
-      setPayingId(null)
-    }
-  }
 
   useEffect(() => {
     getMyOrders()
@@ -151,18 +134,6 @@ export default function OrdersPage() {
                           </span>
                         </div>
                       ))}
-                      {order.status === 'PENDING' && (
-                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '12px', flexWrap: 'wrap', padding: '12px 0' }}>
-                          <span style={{ color: '#7d8590', fontSize: '12px' }}>Demo payment: no card is charged.</span>
-                          <button
-                            onClick={() => handlePay(order.id)}
-                            disabled={payingId === order.id}
-                            style={{ padding: '7px 16px', backgroundColor: payingId === order.id ? '#1a3d1a' : '#238636', border: '1px solid #2ea043', borderRadius: '6px', color: '#e6edf3', fontSize: '13px', fontWeight: '500', cursor: payingId === order.id ? 'not-allowed' : 'pointer' }}
-                          >
-                            {payingId === order.id ? 'Paying...' : 'Pay now'}
-                          </button>
-                        </div>
-                      )}
                       <div style={{ display: 'flex', justifyContent: 'flex-end', paddingTop: '12px' }}>
                         <span style={{ color: '#e6edf3', fontSize: '15px', fontWeight: '600' }}>
                           Total: ${order.totalPrice.toFixed(2)}

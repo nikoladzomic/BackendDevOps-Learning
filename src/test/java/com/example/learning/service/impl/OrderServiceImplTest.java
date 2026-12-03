@@ -78,7 +78,7 @@ class OrderServiceImplTest {
         Order savedOrder = new Order();
         savedOrder.setId(1L);
         savedOrder.setUser(testUser);
-        savedOrder.setStatus(OrderStatus.PENDING);
+        savedOrder.setStatus(OrderStatus.CONFIRMED);
         savedOrder.setTotalPrice(new BigDecimal("199.98"));
         savedOrder.setItems(new ArrayList<>());
 
@@ -161,7 +161,7 @@ class OrderServiceImplTest {
         Order savedOrder = new Order();
         savedOrder.setId(1L);
         savedOrder.setUser(testUser);
-        savedOrder.setStatus(OrderStatus.PENDING);
+        savedOrder.setStatus(OrderStatus.CONFIRMED);
         savedOrder.setTotalPrice(new BigDecimal("199.98"));
         savedOrder.setItems(new ArrayList<>());
 
@@ -189,16 +189,16 @@ class OrderServiceImplTest {
         Order order = new Order();
         order.setId(1L);
         order.setUser(testUser);
-        order.setStatus(OrderStatus.PAID);
+        order.setStatus(OrderStatus.CONFIRMED);
         order.setItems(new ArrayList<>());
 
         when(orderRepository.findByIdWithItemsAndUser(1L))
                 .thenReturn(Optional.of(order));
         when(orderRepository.save(any())).thenReturn(order);
 
-        OrderDTO result = orderService.updateStatus(1L, OrderStatus.CONFIRMED);
+        OrderDTO result = orderService.updateStatus(1L, OrderStatus.SHIPPED);
 
-        assertThat(result.getStatus()).isEqualTo(OrderStatus.CONFIRMED);
+        assertThat(result.getStatus()).isEqualTo(OrderStatus.SHIPPED);
     }
 
     @Test
@@ -228,7 +228,7 @@ class OrderServiceImplTest {
         when(orderRepository.findByIdWithItemsAndUser(1L))
                 .thenReturn(Optional.of(order));
 
-        assertThatThrownBy(() -> orderService.updateStatus(1L, OrderStatus.PENDING))
+        assertThatThrownBy(() -> orderService.updateStatus(1L, OrderStatus.CONFIRMED))
                 .isInstanceOf(ConflictException.class);
     }
 
@@ -257,77 +257,20 @@ class OrderServiceImplTest {
         Order order = new Order();
         order.setId(1L);
         order.setUser(testUser);
-        order.setStatus(OrderStatus.PAID);
+        order.setStatus(OrderStatus.SHIPPED);
         order.setItems(new ArrayList<>());
 
         when(orderRepository.findByIdWithItemsAndUser(1L))
                 .thenReturn(Optional.of(order));
         when(orderRepository.save(any())).thenReturn(order);
 
-        orderService.updateStatus(1L, OrderStatus.CONFIRMED);
+        orderService.updateStatus(1L, OrderStatus.DELIVERED);
 
         // Email se šalje samo za SHIPPED
         verify(emailProducer, never()).sendEmailMessage(any());
     }
 
     // ─── getMyOrders ──────────────────────────────────────────────────────────
-
-    @Test
-    void payOrder_pendingOrder_shouldMarkPaid() {
-        when(currentUserProvider.getCurrentUserId()).thenReturn(1L);
-        Order order = new Order();
-        order.setId(1L);
-        order.setUser(testUser);
-        order.setStatus(OrderStatus.PENDING);
-        order.setItems(new ArrayList<>());
-
-        when(orderRepository.findByIdAndUserId(1L, 1L)).thenReturn(Optional.of(order));
-        when(orderRepository.save(any())).thenReturn(order);
-
-        OrderDTO result = orderService.payOrder(1L);
-
-        assertThat(result.getStatus()).isEqualTo(OrderStatus.PAID);
-        assertThat(result.getPaidAt()).isNotNull();
-    }
-
-    @Test
-    void payOrder_alreadyPaid_shouldThrowConflictException() {
-        when(currentUserProvider.getCurrentUserId()).thenReturn(1L);
-        Order order = new Order();
-        order.setId(1L);
-        order.setUser(testUser);
-        order.setStatus(OrderStatus.PAID);
-        order.setItems(new ArrayList<>());
-
-        when(orderRepository.findByIdAndUserId(1L, 1L)).thenReturn(Optional.of(order));
-
-        assertThatThrownBy(() -> orderService.payOrder(1L))
-                .isInstanceOf(ConflictException.class);
-        verify(orderRepository, never()).save(any());
-    }
-
-    @Test
-    void payOrder_foreignOrder_shouldThrowResourceNotFoundException() {
-        when(currentUserProvider.getCurrentUserId()).thenReturn(1L);
-        when(orderRepository.findByIdAndUserId(5L, 1L)).thenReturn(Optional.empty());
-
-        assertThatThrownBy(() -> orderService.payOrder(5L))
-                .isInstanceOf(ResourceNotFoundException.class);
-    }
-
-    @Test
-    void updateStatus_pendingToConfirmed_shouldThrowConflictException() {
-        Order order = new Order();
-        order.setId(1L);
-        order.setUser(testUser);
-        order.setStatus(OrderStatus.PENDING);
-        order.setItems(new ArrayList<>());
-
-        when(orderRepository.findByIdWithItemsAndUser(1L)).thenReturn(Optional.of(order));
-
-        assertThatThrownBy(() -> orderService.updateStatus(1L, OrderStatus.CONFIRMED))
-                .isInstanceOf(ConflictException.class);
-    }
 
     @Test
     void updateStatus_paidToCancelled_shouldRestoreStock() {
@@ -338,7 +281,7 @@ class OrderServiceImplTest {
         Order order = new Order();
         order.setId(1L);
         order.setUser(testUser);
-        order.setStatus(OrderStatus.PAID);
+        order.setStatus(OrderStatus.CONFIRMED);
         order.setItems(new ArrayList<>(List.of(item)));
 
         when(orderRepository.findByIdWithItemsAndUser(1L)).thenReturn(Optional.of(order));
@@ -355,7 +298,7 @@ class OrderServiceImplTest {
         Order order = new Order();
         order.setId(1L);
         order.setUser(testUser);
-        order.setStatus(OrderStatus.PENDING);
+        order.setStatus(OrderStatus.CONFIRMED);
         order.setTotalPrice(new BigDecimal("99.99"));
         order.setItems(new ArrayList<>());
 
@@ -365,7 +308,7 @@ class OrderServiceImplTest {
         List<OrderDTO> result = orderService.getMyOrders();
 
         assertThat(result).hasSize(1);
-        assertThat(result.get(0).getStatus()).isEqualTo(OrderStatus.PENDING);
+        assertThat(result.get(0).getStatus()).isEqualTo(OrderStatus.CONFIRMED);
     }
 
     @Test

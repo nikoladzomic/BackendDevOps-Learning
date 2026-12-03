@@ -139,7 +139,7 @@ class OrderFlowIT {
 
         Resp order = call("POST", "/api/v1/orders", null, token);
         assertEquals(201, order.status(), order.body());
-        assertTrue(order.body().contains("PENDING"), order.body());
+        assertTrue(order.body().contains("CONFIRMED"), order.body());
         assertEquals(8, stockOf(productId));
     }
 
