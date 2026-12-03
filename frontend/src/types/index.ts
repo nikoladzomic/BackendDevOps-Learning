@@ -89,7 +89,7 @@ export interface CartDTO {
 
 // ─── Order ───────────────────────────────────────────────────────────────────
 
-export type OrderStatus = 'PENDING' | 'CONFIRMED' | 'SHIPPED' | 'DELIVERED' | 'CANCELLED'
+export type OrderStatus = 'PENDING' | 'PAID' | 'CONFIRMED' | 'SHIPPED' | 'DELIVERED' | 'CANCELLED'
 
 export interface OrderItemDTO {
   id: number
@@ -105,6 +105,7 @@ export interface OrderDTO {
   status: OrderStatus
   totalPrice: number
   items: OrderItemDTO[]
+  paidAt?: string | null
   createdAt: string
   updatedAt: string
 }

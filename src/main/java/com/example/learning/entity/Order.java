@@ -39,6 +39,9 @@ public class Order {
     @Column(name = "created_at", nullable = false)
     private Instant createdAt;
 
+    @Column(name = "paid_at")
+    private Instant paidAt;
+
     @Column(name = "updated_at")
     private Instant updatedAt;
 

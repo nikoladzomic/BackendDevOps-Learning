@@ -14,4 +14,5 @@ public class OrderDTO {
     private List<OrderItemDTO> items;
     private Instant createdAt;
     private Instant updatedAt;
+    private Instant paidAt;
 }
