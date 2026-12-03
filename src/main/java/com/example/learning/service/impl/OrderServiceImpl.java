@@ -49,7 +49,9 @@ public class OrderServiceImpl implements OrderService {
         // Check stock and create order items
         Order order = new Order();
         order.setUser(cart.getUser());
-        order.setStatus(OrderStatus.PENDING);
+        // Demo checkout: placanje se obavlja pri kreiranju porudzbine
+        order.setStatus(OrderStatus.CONFIRMED);
+        order.setPaidAt(Instant.now());
 
         BigDecimal totalPrice = BigDecimal.ZERO;
 
@@ -150,9 +152,6 @@ public class OrderServiceImpl implements OrderService {
             restoreStock(order);
         }
 
-        if (newStatus == OrderStatus.PAID) {
-            order.setPaidAt(Instant.now());
-        }
         order.setStatus(newStatus);
         Order savedOrder = orderRepository.save(order);
 
@@ -196,33 +195,8 @@ public class OrderServiceImpl implements OrderService {
         );
     }
 
-    @Override
-    @Transactional
-    @Audited(action = "PAY_ORDER", resourceType = "ORDER")
-    public OrderDTO payOrder(Long orderId) {
-        Long userId = currentUserProvider.getCurrentUserId();
-        Order order = orderRepository.findByIdAndUserId(orderId, userId)
-                .orElseThrow(() -> new ResourceNotFoundException(
-                        "Order not found with id: " + orderId));
-
-        if (order.getStatus() != OrderStatus.PENDING) {
-            throw new ConflictException(
-                    "Order cannot be paid in status " + order.getStatus());
-        }
-
-        // Demo: nema prave naplate
-        order.setStatus(OrderStatus.PAID);
-        order.setPaidAt(Instant.now());
-        Order saved = orderRepository.save(order);
-
-        log.info("Order {} paid (demo) by user {}", orderId, userId);
-        return mapToDTO(saved);
-    }
-
     private void validateStatusTransition(OrderStatus current, OrderStatus next) {
         boolean valid = switch (current) {
-            case PENDING -> next == OrderStatus.PAID || next == OrderStatus.CANCELLED;
-            case PAID -> next == OrderStatus.CONFIRMED || next == OrderStatus.CANCELLED;
             case CONFIRMED -> next == OrderStatus.SHIPPED || next == OrderStatus.CANCELLED;
             case SHIPPED -> next == OrderStatus.DELIVERED;
             case DELIVERED, CANCELLED -> false;

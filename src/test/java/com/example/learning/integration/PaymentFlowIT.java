@@ -32,7 +32,7 @@ import static org.mockito.Mockito.atLeastOnce;
 import static org.mockito.Mockito.verify;
 
 /**
- * Lazno placanje: PENDING -> PAID (vlasnik) -> CONFIRMED (admin).
+ * Checkout: placanje (demo) se obavlja pri kreiranju porudzbine, status je odmah CONFIRMED.
  * Posebna klasa da ne probije login rate limit (10/min po IP) iz OrderFlowIT.
  */
 @SpringBootTest(
@@ -139,37 +139,31 @@ class PaymentFlowIT {
     }
 
     @Test
-    void payingMarksOrderPaidRejectsSecondPaymentAndAllowsConfirm() throws Exception {
+    void checkoutCreatesPaidConfirmedOrderAndClearsCart() throws Exception {
         String user = newVerifiedUserToken();
         long orderId = placeOrder(user, newProduct(5), 1);
 
-        Resp pay = call("POST", "/api/v1/orders/" + orderId + "/pay", null, user);
-        assertEquals(200, pay.status(), pay.body());
-        assertTrue(pay.body().contains("PAID"), pay.body());
+        Resp order = call("GET", "/api/v1/orders/" + orderId, null, user);
+        assertEquals(200, order.status(), order.body());
+        assertTrue(order.body().contains("CONFIRMED"), order.body());
+        assertTrue(order.body().contains("\"paidAt\":\""), order.body());
 
-        assertEquals(409, call("POST", "/api/v1/orders/" + orderId + "/pay", null, user).status());
-
-        Resp confirm = call("PATCH", "/api/v1/admin/orders/" + orderId + "/status?status=CONFIRMED",
-                null, adminToken());
-        assertEquals(200, confirm.status(), confirm.body());
-        assertTrue(confirm.body().contains("CONFIRMED"), confirm.body());
+        Resp cart = call("GET", "/api/v1/cart", null, user);
+        assertEquals(200, cart.status(), cart.body());
+        assertTrue(cart.body().contains("\"items\":[]"), cart.body());
     }
 
     @Test
-    void payingSomeoneElsesOrderReturnsNotFound() throws Exception {
-        String owner = newVerifiedUserToken();
-        String other = newVerifiedUserToken();
-        long orderId = placeOrder(owner, newProduct(5), 1);
-
-        assertEquals(404, call("POST", "/api/v1/orders/" + orderId + "/pay", null, other).status());
-    }
-
-    @Test
-    void unpaidOrderCannotBeConfirmed() throws Exception {
+    void adminCannotSetPaidStatusAndOrderFlowsToDelivered() throws Exception {
         String user = newVerifiedUserToken();
         long orderId = placeOrder(user, newProduct(5), 1);
+        String admin = adminToken();
 
-        assertEquals(409, call("PATCH", "/api/v1/admin/orders/" + orderId + "/status?status=CONFIRMED",
-                null, adminToken()).status());
+        assertNotEquals(200, call("PATCH", "/api/v1/admin/orders/" + orderId + "/status?status=PAID",
+                null, admin).status());
+        assertEquals(200, call("PATCH", "/api/v1/admin/orders/" + orderId + "/status?status=SHIPPED",
+                null, admin).status());
+        assertEquals(200, call("PATCH", "/api/v1/admin/orders/" + orderId + "/status?status=DELIVERED",
+                null, admin).status());
     }
 }

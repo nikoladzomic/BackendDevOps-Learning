@@ -11,11 +11,6 @@ export const getMyOrders = async (): Promise<OrderDTO[]> => {
   return response.data
 }
 
-export const payOrder = async (id: number): Promise<OrderDTO> => {
-  const response = await api.post<OrderDTO>(`/orders/${id}/pay`)
-  return response.data
-}
-
 export const getMyOrder = async (id: number): Promise<OrderDTO> => {
   const response = await api.get<OrderDTO>(`/orders/${id}`)
   return response.data

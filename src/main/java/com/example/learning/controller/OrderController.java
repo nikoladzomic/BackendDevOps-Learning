@@ -28,11 +28,6 @@ public class OrderController {
         return ResponseEntity.ok(orderService.getMyOrders());
     }
 
-    @PostMapping("/{id}/pay")
-    public ResponseEntity<OrderDTO> payOrder(@PathVariable Long id) {
-        return ResponseEntity.ok(orderService.payOrder(id));
-    }
-
     @GetMapping("/{id}")
     public ResponseEntity<OrderDTO> getMyOrder(@PathVariable Long id) {
         return ResponseEntity.ok(orderService.getMyOrder(id));

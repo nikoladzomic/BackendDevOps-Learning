@@ -4,11 +4,9 @@ import { getProducts, getCategories, createProduct, updateProduct, deleteProduct
 import { getAllOrders, updateOrderStatus } from '../api/orderApi'
 import type { ProductDTO, CategoryDTO, CreateProductRequest, OrderDTO, OrderStatus } from '../types'
 
-const statusOptions: OrderStatus[] = ['PENDING', 'PAID', 'CONFIRMED', 'SHIPPED', 'DELIVERED', 'CANCELLED']
+const statusOptions: OrderStatus[] = ['CONFIRMED', 'SHIPPED', 'DELIVERED', 'CANCELLED']
 
 const statusConfig: Record<OrderStatus, { color: string; bg: string; border: string }> = {
-  PENDING:   { color: '#d29922', bg: '#1f1a0e', border: '#5a4a1a' },
-  PAID:      { color: '#2ea043', bg: '#0d1f12', border: '#1a4d2e' },
   CONFIRMED: { color: '#58a6ff', bg: '#0d1f2d', border: '#1c3d5e' },
   SHIPPED:   { color: '#a371f7', bg: '#1a0f2e', border: '#3d1f6e' },
   DELIVERED: { color: '#3fb950', bg: '#0d1f12', border: '#1a4d2e' },

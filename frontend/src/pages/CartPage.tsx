@@ -10,6 +10,7 @@ export default function CartPage() {
   const [cart, setCart] = useState<CartDTO | null>(null)
   const [isLoading, setIsLoading] = useState(true)
   const [isOrdering, setIsOrdering] = useState(false)
+  const [showPay, setShowPay] = useState(false)
   const [error, setError] = useState('')
   const [updatingItem, setUpdatingItem] = useState<number | null>(null)
 
@@ -237,14 +238,19 @@ export default function CartPage() {
               </div>
 
               <button
-                onClick={handleCreateOrder}
+                onClick={showPay ? handleCreateOrder : () => setShowPay(true)}
                 disabled={isOrdering}
                 style={{ width: '100%', padding: '10px', backgroundColor: isOrdering ? '#1a3d1a' : '#238636', border: '1px solid #2ea043', borderRadius: '6px', color: '#e6edf3', fontSize: '14px', fontWeight: '500', cursor: isOrdering ? 'not-allowed' : 'pointer', transition: 'background-color 0.15s' }}
                 onMouseEnter={e => { if (!isOrdering) (e.currentTarget.style.backgroundColor = '#2ea043') }}
                 onMouseLeave={e => { if (!isOrdering) (e.currentTarget.style.backgroundColor = '#238636') }}
               >
-                {isOrdering ? 'Placing order...' : 'Place order'}
+                {isOrdering ? 'Processing payment...' : showPay ? 'Pay $' + cart.totalPrice.toFixed(2) : 'Place order'}
               </button>
+              {showPay && (
+                <p style={{ color: '#7d8590', fontSize: '12px', margin: '8px 0 0', textAlign: 'center' }}>
+                  Demo payment: no card is charged.
+                </p>
+              )}
 
               <button
                 onClick={() => navigate('/products')}
