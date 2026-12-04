@@ -31,6 +31,8 @@ export default function ProductsPage() {
 
   useEffect(() => {
     fetchProducts()
+    // namerno samo page i selectedCategory: pretraga i cena se salju dugmetom Search
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [page, selectedCategory])
 
   const fetchProducts = async () => {
