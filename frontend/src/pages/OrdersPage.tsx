@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useMemo } from 'react'
 import { getMyOrders } from '../api/orderApi'
 import type { OrderDTO, OrderStatus } from '../types'
 
@@ -14,6 +14,14 @@ export default function OrdersPage() {
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState('')
   const [expandedOrder, setExpandedOrder] = useState<number | null>(null)
+
+  // Redni broj porudzbine po korisniku (1 = najstarija), nezavisno od globalnog ID-a
+  const orderNumbers = useMemo(() => {
+    const sorted = [...orders].sort(
+      (a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime() || a.id - b.id
+    )
+    return new Map(sorted.map((o, i) => [o.id, i + 1] as [number, number]))
+  }, [orders])
 
   useEffect(() => {
     getMyOrders()
@@ -91,7 +99,7 @@ export default function OrdersPage() {
                     <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
                       <div>
                         <p style={{ color: '#e6edf3', fontSize: '14px', fontWeight: '500', margin: '0 0 2px' }}>
-                          Order #{order.id}
+                          Order #{orderNumbers.get(order.id) ?? order.id}
                         </p>
                         <p style={{ color: '#7d8590', fontSize: '12px', margin: 0 }}>
                           {formatDate(order.createdAt)}

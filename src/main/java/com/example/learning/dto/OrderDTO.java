@@ -15,4 +15,5 @@ public class OrderDTO {
     private Instant createdAt;
     private Instant updatedAt;
     private Instant paidAt;
+    private String userEmail;
 }

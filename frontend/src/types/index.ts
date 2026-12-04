@@ -106,6 +106,7 @@ export interface OrderDTO {
   totalPrice: number
   items: OrderItemDTO[]
   paidAt?: string | null
+  userEmail?: string
   createdAt: string
   updatedAt: string
 }

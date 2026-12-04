@@ -322,7 +322,7 @@ export default function AdminPage() {
               <table className="admin-table" style={{ width: '100%', borderCollapse: 'collapse' }}>
                 <thead>
                   <tr style={{ borderBottom: '1px solid #21262d' }}>
-                    {['Order', 'Date', 'Total', 'Status', 'Update status'].map(h => (
+                    {['Order', 'User', 'Date', 'Total', 'Status', 'Update status'].map(h => (
                       <th key={h} style={{ padding: '10px 16px', color: '#7d8590', fontSize: '12px', fontWeight: '500', textAlign: 'left', textTransform: 'uppercase', letterSpacing: '0.5px' }}>{h}</th>
                     ))}
                   </tr>
@@ -336,6 +336,9 @@ export default function AdminPage() {
                         onMouseLeave={e => (e.currentTarget.style.backgroundColor = 'transparent')}>
                         <td style={{ padding: '12px 16px', color: '#e6edf3', fontSize: '13px', fontWeight: '500' }}>
                           #{order.id}
+                        </td>
+                        <td style={{ padding: '12px 16px', color: '#e6edf3', fontSize: '13px' }}>
+                          {order.userEmail ?? '-'}
                         </td>
                         <td style={{ padding: '12px 16px', color: '#7d8590', fontSize: '13px' }}>
                           {new Date(order.createdAt).toLocaleDateString()}

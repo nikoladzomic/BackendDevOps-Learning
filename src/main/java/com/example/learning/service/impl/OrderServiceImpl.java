@@ -227,6 +227,7 @@ public class OrderServiceImpl implements OrderService {
         dto.setCreatedAt(order.getCreatedAt());
         dto.setUpdatedAt(order.getUpdatedAt());
         dto.setPaidAt(order.getPaidAt());
+        dto.setUserEmail(order.getUser() != null ? order.getUser().getEmail() : null);
         return dto;
     }
 
