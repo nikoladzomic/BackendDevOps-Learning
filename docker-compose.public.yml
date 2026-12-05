@@ -34,8 +34,9 @@ services:
   app:
     container_name: learning-public-app
     environment:
-      MAIL_HOST: mailpit
-      MAIL_PORT: 1025
+      MAIL_HOST: ${MAIL_HOST:-mailpit}
+      MAIL_PORT: ${MAIL_PORT:-1025}
+      APP_MAIL_FROM: "${MAIL_FROM:-TechGear <noreply@techgearshop.com>}"
       SPRING_FLYWAY_LOCATIONS: "classpath:db/migration,classpath:db/demo"
       DEMO_MODE: ${DEMO_MODE:-false}
     depends_on:

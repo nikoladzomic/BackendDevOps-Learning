@@ -18,10 +18,13 @@ public class EmailServiceImpl implements EmailService {
     @Value("${app.frontend.url}")
     private String frontendUrl;
 
+    @Value("${app.mail.from:TechGear <noreply@techgearshop.com>}")
+    private String from;
+
     @Override
     public void sendPasswordResetEmail(String to, String resetLink) {
         SimpleMailMessage message = new SimpleMailMessage();
-        message.setFrom("noreply@learningapp.com");
+        message.setFrom(from);
         message.setTo(to);
         message.setSubject("Password Reset Request");
         message.setText("""
@@ -42,7 +45,7 @@ public class EmailServiceImpl implements EmailService {
     @Override
     public void sendVerificationEmail(String to, String verificationLink) {
         SimpleMailMessage message = new SimpleMailMessage();
-        message.setFrom("noreply@learningapp.com");
+        message.setFrom(from);
         message.setTo(to);
         message.setSubject("Please verify your email");
         message.setText("""
@@ -63,7 +66,7 @@ public class EmailServiceImpl implements EmailService {
     @Override
     public void sendOrderConfirmationEmail(String to, String orderLink) {
         SimpleMailMessage message = new SimpleMailMessage();
-        message.setFrom("noreply@techgearshop.com");
+        message.setFrom(from);
         message.setTo(to);
         message.setSubject("Order Confirmation");
         message.setText("""
@@ -79,7 +82,7 @@ public class EmailServiceImpl implements EmailService {
     @Override
     public void sendOrderShippedEmail(String to, String orderLink) {
         SimpleMailMessage message = new SimpleMailMessage();
-        message.setFrom("noreply@techgearshop.com");
+        message.setFrom(from);
         message.setTo(to);
         message.setSubject("Your order has been shipped!");
         message.setText("""
