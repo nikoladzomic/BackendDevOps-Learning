@@ -39,6 +39,7 @@ services:
       APP_MAIL_FROM: "${MAIL_FROM:-TechGear <noreply@techgearshop.com>}"
       SPRING_FLYWAY_LOCATIONS: "classpath:db/migration,classpath:db/demo"
       DEMO_MODE: ${DEMO_MODE:-false}
+      DEMO_BANNER: "true"
     depends_on:
       mailpit:
         condition: service_started

@@ -13,12 +13,18 @@ public class ConfigController {
 
     private final boolean demoMode;
 
+    @Value("${app.demo-banner:false}")
+    private boolean demoBanner;
+
+    @Value("${app.chat.api-key:}")
+    private String chatApiKey = "";
+
     public ConfigController(@Value("${app.demo-mode:false}") boolean demoMode) {
         this.demoMode = demoMode;
     }
 
     @GetMapping
     public PublicConfigDTO getConfig() {
-        return new PublicConfigDTO(demoMode);
+        return new PublicConfigDTO(demoMode, demoBanner, !chatApiKey.isBlank());
     }
 }
