@@ -40,6 +40,11 @@ public class RateLimitingFilter extends OncePerRequestFilter {
     @Value("${app.rate-limit.email.capacity:5}")
     private int emailCapacity = 5;
 
+    private static final String CHAT_PATH = ApiConstants.API_V1 + "/chat";
+
+    @Value("${app.rate-limit.chat.capacity:8}")
+    private int chatCapacity = 8;
+
     @Value("${app.rate-limit.email.period-minutes:60}")
     private int emailPeriodMinutes = 60;
 
@@ -92,6 +97,10 @@ public class RateLimitingFilter extends OncePerRequestFilter {
             group = "email";
             message = "Too many requests. Please try again later.";
             config = createBucketConfiguration(emailCapacity, Duration.ofMinutes(emailPeriodMinutes));
+        } else if (uri.equals(CHAT_PATH) && "POST".equalsIgnoreCase(request.getMethod())) {
+            group = "chat";
+            message = "Too many messages. Please slow down.";
+            config = createBucketConfiguration(chatCapacity, Duration.ofMinutes(1));
         } else {
             filterChain.doFilter(request, response);
             return;

@@ -1,8 +1,8 @@
-import { useDemoMode } from '../hooks/useDemoMode'
+import { usePublicConfig } from '../hooks/usePublicConfig'
 
 export default function DemoBanner() {
-  const demoMode = useDemoMode()
-  if (!demoMode) return null
+  const { demoBanner } = usePublicConfig()
+  if (!demoBanner) return null
 
   return (
     <div style={{
@@ -13,7 +13,7 @@ export default function DemoBanner() {
       fontSize: '13px',
       padding: '6px 16px'
     }}>
-      Demo store: no real payments. Please do not enter real personal data.
+      Demo store: no real payments.
     </div>
   )
 }

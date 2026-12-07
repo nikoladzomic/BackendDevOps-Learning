@@ -91,6 +91,7 @@ public class SecurityConfig {
                                 ApiConstants.API_V1 + "/auth/verify",
                                 ApiConstants.API_V1 + "/auth/resend-verification",
                                 ApiConstants.API_V1 + "/config",
+                                ApiConstants.API_V1 + "/chat",
                                 ApiConstants.API_V1 + "/products/**",
                                 ApiConstants.API_V1 + "/categories/**",
                                 "/swagger-ui/**",

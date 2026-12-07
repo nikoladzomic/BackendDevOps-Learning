@@ -56,6 +56,9 @@ services:
       RABBITMQ_USERNAME: ${RABBITMQ_USER:-guest}
       RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD:-guest}
       SPRING_RABBITMQ_LISTENER_SIMPLE_AUTOSTARTUP: "true"
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-3.5-flash-lite}
+      CHAT_DAILY_LIMIT: ${CHAT_DAILY_LIMIT:-150}
     depends_on:
       mysql:
         condition: service_healthy

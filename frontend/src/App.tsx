@@ -11,6 +11,7 @@ import OrdersPage from './pages/OrdersPage'
 import AdminPage from './pages/AdminPage'
 import Navbar from './components/Navbar'
 import DemoBanner from './components/DemoBanner'
+import ChatWidget from './components/ChatWidget'
 
 // Zaštićena ruta — ako nije ulogovan, redirect na login
 const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
@@ -61,6 +62,7 @@ const AppRoutes = () => {
           } />
         </Routes>
       </main>
+      <ChatWidget />
     </>
   )
 }
