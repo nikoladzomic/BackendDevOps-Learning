@@ -93,6 +93,28 @@ class ChatServiceImplTest {
     }
 
     @Test
+    void searchFallsBackToOtherProductsWhenKeywordHasNoMatch() {
+        ChatServiceImpl service = service(10);
+        Product product = mock(Product.class);
+        when(product.getName()).thenReturn("Wireless Headphones");
+        when(product.getPrice()).thenReturn(new BigDecimal("79.90"));
+        when(product.getStock()).thenReturn(5);
+        when(product.getDescription()).thenReturn("Bluetooth");
+        when(productRepository.searchForChat(eq("slusalice"), any(), any(Pageable.class)))
+                .thenReturn(List.of());
+        when(productRepository.searchForChat(eq(""), any(), any(Pageable.class)))
+                .thenReturn(List.of(product));
+        when(llmClient.generate(any()))
+                .thenReturn(toolCallResponse("search_products", Map.of("query", "slusalice")))
+                .thenReturn(textResponse("No exact match"));
+
+        service.chat("slusalice do 100", null, false);
+
+        verify(productRepository).searchForChat(eq("slusalice"), any(), any(Pageable.class));
+        verify(productRepository).searchForChat(eq(""), any(), any(Pageable.class));
+    }
+
+    @Test
     void ordersToolIsBlockedForGuests() {
         ChatServiceImpl service = service(10);
         when(llmClient.generate(any()))

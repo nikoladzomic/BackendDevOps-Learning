@@ -36,6 +36,7 @@ flowchart LR
 - Admin panel: products, categories, orders, users, audit log
 - Atomic stock updates (no overselling under concurrent purchases)
 - Login rate limiting per client IP, audit logging, role-based access
+- AI shop assistant (Google Gemini free tier): product search and own-order status through tool calling, per-IP and daily limits. Do not enter personal data in the chat.
 ## Run locally (dev)
 
 Requires Docker. Create a `.env` file in the project root:
@@ -86,7 +87,6 @@ Applied migrations are never edited, changes go into a new version.
 
 ## Roadmap
 
-- AI assistant in the shop
 - Social login
 - Automated deployment (GHCR images)
 
