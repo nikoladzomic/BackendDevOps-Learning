@@ -1,0 +1,7 @@
+# Koristi se samo u deploy workflow-u: umesto lokalnog build-a povlaci slike iz GHCR-a.
+# APP_TAG je SHA commit-a (nalazi se i u tagu slike, pa je rollback jedan red).
+services:
+  app:
+    image: ghcr.io/nikoladzomic/techgear-app:${APP_TAG:?APP_TAG is required}
+  frontend:
+    image: ghcr.io/nikoladzomic/techgear-frontend:${APP_TAG:?APP_TAG is required}

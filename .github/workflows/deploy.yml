@@ -1,0 +1,89 @@
+name: Deploy
+
+# Posle zelenog CI-ja na main: gradi slike, salje ih u GHCR i osvezava javni demo
+# na self-hosted runneru (Ubuntu u WSL2). Nikad se ne pokrece za pull request.
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+env:
+  APP_IMAGE: ghcr.io/nikoladzomic/techgear-app
+  FRONTEND_IMAGE: ghcr.io/nikoladzomic/techgear-frontend
+  SOURCE_URL: https://github.com/nikoladzomic/BackendDevOps-Learning
+  SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
+
+jobs:
+  publish:
+    name: publish
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      (github.event_name == 'workflow_dispatch' ||
+       (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push'))
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ env.SHA }}
+
+      - name: Log in to GHCR
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: echo "$GH_TOKEN" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+
+      - name: Build images
+        run: |
+          docker build --label org.opencontainers.image.source="$SOURCE_URL" --label org.opencontainers.image.revision="$SHA" -t "$APP_IMAGE:$SHA" -t "$APP_IMAGE:latest" .
+          docker build --label org.opencontainers.image.source="$SOURCE_URL" --label org.opencontainers.image.revision="$SHA" -t "$FRONTEND_IMAGE:$SHA" -t "$FRONTEND_IMAGE:latest" ./frontend
+
+      - name: Push images
+        run: |
+          docker push "$APP_IMAGE" --all-tags
+          docker push "$FRONTEND_IMAGE" --all-tags
+
+  deploy:
+    name: deploy
+    needs: publish
+    runs-on: [self-hosted, techgear-demo]
+    environment: public-demo
+    permissions:
+      contents: read
+      packages: read
+    steps:
+      - name: Log in to GHCR
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: echo "$GH_TOKEN" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+
+      - name: Update and restart public stack
+        run: |
+          set -euo pipefail
+          cd "$HOME/BackendDevOps-Learning"
+          git pull --ff-only origin main
+          export APP_TAG="$SHA"
+          DC="docker compose -p learning-public --env-file .env.public -f docker-compose.yml -f docker-compose.prod.yml -f docker-compose.public.yml -f docker-compose.deploy.yml"
+          $DC pull app frontend
+          $DC up -d --no-build
+          docker image prune -f
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:8081/api/v1/config > /dev/null; then
+              echo "App is up, deployed $SHA"
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "App did not become healthy in time"
+          $DC logs --tail=50 app
+          exit 1

@@ -80,6 +80,12 @@ Dev starts with demo products and a local admin account (see `application.proper
 
 CI (`.github/workflows/ci.yml`) runs backend `verify`, frontend lint and build, and Docker image builds on every pull request.
 
+## Deployment
+
+Every merge to `main` runs CI first. When CI is green, the `Deploy` workflow builds the backend and frontend images,
+pushes them to GitHub Container Registry (tagged with the commit SHA) and a self-hosted runner pulls them and
+restarts the public demo with `docker compose`, then waits for the app to answer before it reports success.
+
 ## Database
 
 Schema is managed only by Flyway (`src/main/resources/db/migration`); Hibernate runs with `ddl-auto=validate`.
@@ -88,7 +94,6 @@ Applied migrations are never edited, changes go into a new version.
 ## Roadmap
 
 - Social login
-- Automated deployment (GHCR images)
 
 ## License
 
