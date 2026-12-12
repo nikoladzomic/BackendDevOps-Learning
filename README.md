@@ -19,6 +19,9 @@ flowchart LR
     A -->|email events| Q[[RabbitMQ]]
     Q --> E[Email consumer]
     E --> S[SMTP<br/>Mailpit in dev]
+    A -->|chat, tool calling| G[Google Gemini API]
+    U -.->|Sign in with Google| GI[Google Identity]
+    A -.->|verifies ID token| GI
 ```
 
 ## Stack
@@ -31,6 +34,7 @@ flowchart LR
 ## Features
 
 - Registration with email verification, login, refresh tokens, password reset
+- Sign in with Google (ID token verified on the backend with Google public keys; new users are created as verified)
 - Product catalog with search, filters and pagination
 - Cart, demo checkout, order history, order status flow (Confirmed, Shipped, Delivered, Cancelled)
 - Admin panel: products, categories, orders, users, audit log
@@ -68,7 +72,7 @@ Dev starts with demo products and a local admin account (see `application.proper
 |---|---|---|
 | dev | `docker-compose.yml` + `.dev.yml` | open ports, Swagger, Mailpit, demo data |
 | staging | `docker-compose.yml` + `.prod.yml` + `.staging.yml` | Caddy HTTPS, internal-only DB/Redis/RabbitMQ, demo data |
-| public demo | `docker-compose.yml` + `.prod.yml` + `.public.yml` | demo mode (auto-verified signups, demo banner) |
+| public demo | `docker-compose.yml` + `.prod.yml` + `.public.yml` | real SMTP, Google sign-in, AI chat, demo banner, served via Tailscale Funnel |
 | prod | `docker-compose.yml` + `.prod.yml` | required secrets, no Swagger, no demo data; see `.env.prod.example` |
 
 ## Tests
@@ -86,6 +90,21 @@ Every merge to `main` runs CI first. When CI is green, the `Deploy` workflow bui
 pushes them to GitHub Container Registry (tagged with the commit SHA) and a self-hosted runner pulls them and
 restarts the public demo with `docker compose`, then waits for the app to answer before it reports success.
 
+## Configuration
+
+Main environment variables (see `.env.prod.example`):
+
+| Variable | Purpose |
+|---|---|
+| `DB_PASSWORD`, `JWT_SECRET` | database password, JWT signing secret (min. 32 characters) |
+| `GOOGLE_CLIENT_ID` | enables the "Sign in with Google" button |
+| `GEMINI_API_KEY`, `GEMINI_MODEL`, `CHAT_DAILY_LIMIT` | AI assistant and its daily request cap |
+| `DEMO_MODE` | auto-verify new accounts (no email needed) |
+| `DEMO_BANNER` | show the "no real payments" banner |
+| `MAIL_HOST`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_FROM` | SMTP for verification and order emails |
+
+Privacy policy of the demo: [/privacy.html](https://techgear.tail00078b.ts.net/privacy.html).
+
 ## Database
 
 Schema is managed only by Flyway (`src/main/resources/db/migration`); Hibernate runs with `ddl-auto=validate`.
@@ -93,7 +112,8 @@ Applied migrations are never edited, changes go into a new version.
 
 ## Roadmap
 
-- Social login
+- Screenshots
+- Spring Boot 4.2 upgrade
 
 ## License
 
