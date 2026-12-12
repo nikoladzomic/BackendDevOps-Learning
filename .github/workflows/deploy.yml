@@ -30,6 +30,7 @@ jobs:
       (github.event_name == 'workflow_dispatch' ||
        (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push'))
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     permissions:
       contents: read
       packages: write
@@ -57,6 +58,7 @@ jobs:
     name: deploy
     needs: publish
     runs-on: [self-hosted, techgear-demo]
+    timeout-minutes: 15
     environment: public-demo
     permissions:
       contents: read

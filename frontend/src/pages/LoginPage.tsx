@@ -2,9 +2,12 @@ import { getErrorMessage } from '../utils/errors'
 import { useState } from 'react'
 import { useAuth } from '../context/AuthContext'
 import { useNavigate, Link } from 'react-router-dom'
+import { usePublicConfig } from '../hooks/usePublicConfig'
+import GoogleButton from '../components/GoogleButton'
 
 export default function LoginPage() {
-  const { login } = useAuth()
+  const { login, loginWithGoogle } = useAuth()
+  const { googleClientId } = usePublicConfig()
   const navigate = useNavigate()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -22,6 +25,16 @@ export default function LoginPage() {
       setError(getErrorMessage(err, 'Invalid email or password'))
     } finally {
       setIsLoading(false)
+    }
+  }
+
+  const handleGoogle = async (credential: string) => {
+    setError('')
+    try {
+      await loginWithGoogle(credential)
+      navigate('/products')
+    } catch (err) {
+      setError(getErrorMessage(err, 'Google sign-in failed'))
     }
   }
 
@@ -144,6 +157,17 @@ export default function LoginPage() {
               {isLoading ? 'Signing in...' : 'Sign in'}
             </button>
           </form>
+
+          {googleClientId && (
+            <>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '12px', margin: '16px 0', color: '#7d8590', fontSize: '12px' }}>
+                <div style={{ flex: 1, height: '1px', backgroundColor: '#21262d' }} />
+                or
+                <div style={{ flex: 1, height: '1px', backgroundColor: '#21262d' }} />
+              </div>
+              <GoogleButton clientId={googleClientId} onCredential={handleGoogle} />
+            </>
+          )}
         </div>
 
         <div style={{

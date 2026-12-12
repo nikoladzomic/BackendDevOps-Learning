@@ -85,6 +85,7 @@ public class SecurityConfig {
                         .requestMatchers(
                                 ApiConstants.API_V1 + "/auth/login",
                                 ApiConstants.API_V1 + "/auth/register",
+                                ApiConstants.API_V1 + "/auth/google",
                                 ApiConstants.API_V1 + "/auth/refresh",
                                 ApiConstants.API_V1 + "/auth/forgot-password",
                                 ApiConstants.API_V1 + "/auth/reset-password",

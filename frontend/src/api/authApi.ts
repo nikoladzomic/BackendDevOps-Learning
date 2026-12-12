@@ -6,6 +6,11 @@ export const login = async (data: LoginRequest): Promise<AuthResponse> => {
   return response.data
 }
 
+export const googleLogin = async (idToken: string): Promise<AuthResponse> => {
+  const response = await api.post<AuthResponse>('/auth/google', { idToken })
+  return response.data
+}
+
 export const register = async (data: RegisterRequest): Promise<void> => {
   await api.post('/auth/register', data)
 }
