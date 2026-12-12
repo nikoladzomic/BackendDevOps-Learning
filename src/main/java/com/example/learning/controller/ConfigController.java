@@ -19,12 +19,15 @@ public class ConfigController {
     @Value("${app.chat.api-key:}")
     private String chatApiKey = "";
 
+    @Value("${app.google.client-id:}")
+    private String googleClientId = "";
+
     public ConfigController(@Value("${app.demo-mode:false}") boolean demoMode) {
         this.demoMode = demoMode;
     }
 
     @GetMapping
     public PublicConfigDTO getConfig() {
-        return new PublicConfigDTO(demoMode, demoBanner, !chatApiKey.isBlank());
+        return new PublicConfigDTO(demoMode, demoBanner, !chatApiKey.isBlank(), googleClientId);
     }
 }

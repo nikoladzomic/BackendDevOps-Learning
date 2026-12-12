@@ -1,7 +1,7 @@
 import { createContext, useContext, useState, useEffect } from 'react'
 import type { ReactNode } from 'react'
 import type { UserDTO } from '../types'
-import { getMe, login as loginApi, logout as logoutApi } from '../api/authApi'
+import { getMe, login as loginApi, logout as logoutApi, googleLogin as googleLoginApi } from '../api/authApi'
 
 interface AuthContextType {
   user: UserDTO | null
@@ -9,6 +9,7 @@ interface AuthContextType {
   isAuthenticated: boolean
   isAdmin: boolean
   login: (email: string, password: string) => Promise<void>
+  loginWithGoogle: (idToken: string) => Promise<void>
   logout: () => Promise<void>
 }
 
@@ -37,6 +38,13 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     setUser(userData)
   }
 
+  const loginWithGoogle = async (idToken: string) => {
+    const response = await googleLoginApi(idToken)
+    localStorage.setItem('accessToken', response.accessToken)
+    const userData = await getMe()
+    setUser(userData)
+  }
+
   const logout = async () => {
     await logoutApi()
     localStorage.removeItem('accessToken')
@@ -52,6 +60,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       isAuthenticated: !!user,
       isAdmin,
       login,
+      loginWithGoogle,
       logout
     }}>
       {children}

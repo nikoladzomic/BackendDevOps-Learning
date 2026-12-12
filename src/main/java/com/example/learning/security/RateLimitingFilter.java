@@ -29,6 +29,7 @@ import java.util.Set;
 public class RateLimitingFilter extends OncePerRequestFilter {
 
     private static final String LOGIN_PATH = ApiConstants.API_V1 + "/auth/login";
+    private static final String GOOGLE_PATH = ApiConstants.API_V1 + "/auth/google";
 
     // Endpointi koji salju mejl: dele jedan limit po IP adresi (stiti dnevnu kvotu SMTP-a)
     private static final Set<String> EMAIL_PATHS = Set.of(
@@ -89,7 +90,7 @@ public class RateLimitingFilter extends OncePerRequestFilter {
         final String message;
         final BucketConfiguration config;
 
-        if (uri.equals(LOGIN_PATH)) {
+        if (uri.equals(LOGIN_PATH) || uri.equals(GOOGLE_PATH)) {
             group = "login";
             message = "Too many login attempts. Try again in 1 minute.";
             config = createBucketConfiguration(10, Duration.ofMinutes(1));

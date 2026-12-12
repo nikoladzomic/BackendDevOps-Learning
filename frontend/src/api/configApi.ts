@@ -2,9 +2,10 @@ export interface PublicConfig {
   demoMode: boolean
   demoBanner: boolean
   chatEnabled: boolean
+  googleClientId: string
 }
 
-const FALLBACK: PublicConfig = { demoMode: false, demoBanner: false, chatEnabled: false }
+const FALLBACK: PublicConfig = { demoMode: false, demoBanner: false, chatEnabled: false, googleClientId: '' }
 
 let cached: Promise<PublicConfig> | null = null
 

@@ -24,6 +24,7 @@ public class AuthController {
     private final CookieService cookieService;
     private final UserService userService;
     private final PasswordResetService passwordResetService;
+    private final GoogleAuthService googleAuthService;
 
     @PostMapping("/register")
     public ResponseEntity<?> register(@Valid @RequestBody RegisterRequest request) {
@@ -91,6 +92,19 @@ public class AuthController {
         return ResponseEntity.noContent()
                 .header(HttpHeaders.SET_COOKIE, deleteCookie.toString())
                 .build();
+    }
+
+    @PostMapping("/google")
+    public ResponseEntity<AuthResponse> googleLogin(@Valid @RequestBody GoogleLoginRequest request) {
+
+        AuthResponse response = googleAuthService.login(request.getIdToken());
+
+        ResponseCookie refreshCookie =
+                cookieService.createRefreshTokenCookie(response.getRefreshToken());
+
+        return ResponseEntity.ok()
+                .header(HttpHeaders.SET_COOKIE, refreshCookie.toString())
+                .body(new AuthResponse(response.getAccessToken(), null));
     }
 
     @GetMapping("/me")
