@@ -19,7 +19,7 @@ public class CookieService {
         return ResponseCookie.from("refreshToken", refreshToken)
                 .httpOnly(true)
                 .secure(secureCookie)
-                .path("/api/auth/")
+                .path("/api/v1/auth/")
                 .sameSite("Strict")
                 .maxAge(Duration.ofDays(7))
                 .build();
@@ -29,7 +29,7 @@ public class CookieService {
         return ResponseCookie.from("refreshToken", "")
                 .httpOnly(true)
                 .secure(secureCookie)
-                .path("/api/auth/")
+                .path("/api/v1/auth/")
                 .maxAge(0)
                 .sameSite("Strict")
                 .build();
